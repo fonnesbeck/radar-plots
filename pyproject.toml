@@ -1,0 +1,53 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fpcard"
+version = "0.1.0"
+description = "A fit-for-purpose replacement for the radar plot in football player profiling."
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "Chris Fonnesbeck", email = "fonnesbeck@gmail.com" }]
+dependencies = [
+    "numpy>=1.26",
+    "polars>=1.0",
+    "scikit-learn>=1.4",
+    "matplotlib>=3.8",
+    "mplsoccer>=1.4",
+    "marimo>=0.9",
+    "pyarrow>=15",
+]
+
+[project.optional-dependencies]
+bake = [
+    "statsbombpy>=1.14",
+    "socceraction>=1.5",
+    "factor-analyzer>=0.5",
+    "pandas>=2.0",
+    "scipy>=1.11",
+]
+dev = [
+    "pytest>=8",
+    "ruff>=0.6",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fpcard"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = [".pixi", "data", "dist"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B", "SIM", "RUF"]
+ignore = ["E501", "RUF001", "RUF002", "RUF003"]  # greek letters and math symbols are fine
+
+[tool.ruff.lint.per-file-ignores]
+"notebooks/*" = ["E402", "F841", "B018"]  # marimo notebooks have their own conventions
+"tests/*" = ["N802"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

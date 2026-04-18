@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "n_factors": 5,
+  "n_rows": 320,
+  "groups": {
+    "creation": [
+      "xa",
+      "key passes",
+      "progressive passes",
+      "passes into final third",
+      "passes into box",
+      "crosses",
+      "through balls"
+    ],
+    "ball_carrying": [
+      "progressive carries",
+      "clearances",
+      "ball recoveries",
+      "dribbles completed",
+      "dispossessed",
+      "miscontrols"
+    ],
+    "defending": [
+      "tackles won",
+      "interceptions",
+      "blocks",
+      "pressures",
+      "aerials won"
+    ],
+    "finishing": [
+      "shots",
+      "goals",
+      "xg"
+    ],
+    "possession": [
+      "carries",
+      "pass pct"
+    ]
+  },
+  "gk_metrics": [
+    "gk_saves",
+    "gk_claims",
+    "gk_punches"
+  ],
+  "metric_cols": [
+    "shots_sr90",
+    "goals_sr90",
+    "xg_sr90",
+    "xa_sr90",
+    "key_passes_sr90",
+    "progressive_passes_sr90",
+    "passes_into_final_third_sr90",
+    "passes_into_box_sr90",
+    "crosses_sr90",
+    "through_balls_sr90",
+    "progressive_carries_sr90",
+    "carries_sr90",
+    "tackles_won_sr90",
+    "interceptions_sr90",
+    "blocks_sr90",
+    "clearances_sr90",
+    "pressures_sr90",
+    "ball_recoveries_sr90",
+    "aerials_won_sr90",
+    "dribbles_completed_sr90",
+    "dispossessed_sr90",
+    "miscontrols_sr90",
+    "pass_pct_sb"
+  ]
+}
