@@ -91,8 +91,20 @@ _METRIC_LABEL: dict[str, str] = {
 }
 
 
+# Top-to-bottom display order: offense → defense.
+_GROUP_ORDER = ("finishing", "creation", "possession", "ball_carrying", "defending")
+
+
 def _load_grouping(path: Path = Path("data/artifacts/grouping.json")) -> dict:
     return json.loads(path.read_text())
+
+
+def _ordered_groups(groups: dict[str, list[str]]) -> list[tuple[str, list[str]]]:
+    """Return (name, metrics) pairs in the canonical offense→defense order.
+    Groups not in `_GROUP_ORDER` are appended after, preserving their original order.
+    """
+    by_rank = {name: i for i, name in enumerate(_GROUP_ORDER)}
+    return sorted(groups.items(), key=lambda kv: by_rank.get(kv[0], len(by_rank)))
 
 
 def _percentile_frame(season: pl.DataFrame, metrics: list[str]) -> pl.DataFrame:
@@ -228,9 +240,10 @@ def render_panel_b(
         raise ValueError(f"player_id {focal_player_id} not in season frame")
     focal_position = focal["position"][0]
 
-    # Drop any grouping metric we don't have a display column for.
+    # Drop any grouping metric we don't have a display column for, then order
+    # groups offense→defense for top-to-bottom reading.
     displayed_groups: dict[str, list[str]] = {}
-    for g, metrics in grouping["groups"].items():
+    for g, metrics in _ordered_groups(grouping["groups"]):
         keep = [m for m in metrics if m in _METRIC_COLUMN]
         if keep:
             displayed_groups[g] = keep
