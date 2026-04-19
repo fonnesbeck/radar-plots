@@ -1,9 +1,9 @@
-"""Panel A — composite headline value + additive decomposition bars.
+"""Panel A — headline composite value, decomposition, and player identity.
 
-Displays `fp_value/90` for the focal player with its percentile rank on a thin
-strip, then a horizontal stacked bar breaking the total into finishing,
-creation, progression, and defending contributions. Categories match the
-Phase-3 factor groups so A and B tell a consistent story.
+Left column: `fpV/90` with percentile, then the additive decomposition bar
+directly below. Right column: player identity (name, position · team,
+season · minutes) — absorbed into Panel A so we don't need a separate card
+header row.
 """
 
 from __future__ import annotations
@@ -16,7 +16,6 @@ from matplotlib.figure import Figure
 
 from fpcard.metrics.percentiles import rank_within
 from fpcard.render.theme import (
-    RULE,
     TEXT,
     TEXT_MUTED,
     configure_matplotlib,
@@ -45,7 +44,8 @@ def render_panel_a(
     focal_player_id: int,
     value: pl.DataFrame | None = None,
     *,
-    figsize: tuple[float, float] = (10.0, 1.4),
+    season_label: str | None = None,
+    figsize: tuple[float, float] = (6.8, 1.8),
 ) -> Figure:
     configure_matplotlib()
     value = value if value is not None else load_value()
@@ -58,55 +58,95 @@ def render_panel_a(
     fig, ax = plt.subplots(figsize=figsize)
     ax.axis("off")
 
-    # ── Headline (left) ────────────────────────────────────────────────────
-    ax.text(
-        0.0, 0.78, "fpV / 90", transform=ax.transAxes, fontsize=9, color=TEXT_MUTED, va="bottom"
-    )
+    _draw_score_and_decomposition(ax, focal)
+    _draw_player_identity(ax, focal, season_label)
+    return fig
+
+
+def _draw_score_and_decomposition(ax, focal: dict) -> None:
+    """Left column, top-to-bottom: label row, big number + percentile chip,
+    decomposition caption, stacked bar, legend row. Every row has its own
+    explicit y so adjacent elements don't collide at small panel heights.
+    """
+    # y positions (0 = bottom, 1 = top)
+    y_label = 0.95
+    y_number_base = 0.55  # baseline of the big number
+    y_pct_label = 0.48  # "pct vs pos" baseline
+    y_caption = 0.36
+    y_bar_top = 0.30
+    y_bar_bottom = 0.18
+    y_legend = 0.08
+
+    # Row 1: little label
     ax.text(
         0.0,
-        0.10,
+        y_label,
+        "fpV / 90",
+        transform=ax.transAxes,
+        fontsize=9,
+        color=TEXT_MUTED,
+        va="top",
+    )
+    # Row 2: big number + percentile chip
+    ax.text(
+        0.0,
+        y_number_base,
         f"{focal['fp_value_p90']:.2f}",
         transform=ax.transAxes,
-        fontsize=36,
+        fontsize=20,
         color=TEXT,
-        va="bottom",
+        va="baseline",
         fontweight="bold",
         family="DejaVu Sans Mono",
     )
     pct = focal["pct"]
     if pct is not None:
         ax.text(
-            0.18,
             0.20,
+            y_number_base,
             f"{pct:.0f}",
             transform=ax.transAxes,
-            fontsize=20,
+            fontsize=13,
             color=percentile_color(pct),
-            va="bottom",
+            va="baseline",
             fontweight="semibold",
             family="DejaVu Sans Mono",
         )
         ax.text(
-            0.18,
-            0.08,
+            0.20,
+            y_pct_label,
             "pct vs pos",
             transform=ax.transAxes,
-            fontsize=8,
+            fontsize=7,
             color=TEXT_MUTED,
-            va="bottom",
+            va="top",
         )
 
-    # ── Stacked decomposition (right) ──────────────────────────────────────
-    bar_left, bar_right = 0.30, 0.98
-    bar_y, bar_h = 0.38, 0.18
+    # Decomposition caption (bar spans most of the width since player info
+    # is anchored to a single short row on the top half)
+    bar_left, bar_right = 0.0, 0.95
+    ax.text(
+        bar_left,
+        y_caption,
+        "VALUE DECOMPOSITION",
+        transform=ax.transAxes,
+        fontsize=7,
+        color=TEXT_MUTED,
+        fontweight="semibold",
+        va="top",
+    )
+
+    # Stacked bar
+    bar_h = y_bar_top - y_bar_bottom
     total = max(focal["fp_value_p90"], 1e-9)
     cursor = bar_left
+    segments = []
     for cat in ("finishing", "creation", "progression", "defending"):
         v = float(focal[f"fp_{cat}"])
         width = (bar_right - bar_left) * (max(v, 0) / total)
         ax.add_patch(
             plt.Rectangle(
-                (cursor, bar_y),
+                (cursor, y_bar_bottom),
                 width,
                 bar_h,
                 transform=ax.transAxes,
@@ -114,37 +154,59 @@ def render_panel_a(
                 edgecolor="none",
             )
         )
-        # Label inside the segment if wide enough.
-        if width > 0.05:
-            ax.text(
-                cursor + width / 2,
-                bar_y + bar_h / 2,
-                f"{_CATEGORY_LABELS[cat]}  {v:+.2f}",
-                transform=ax.transAxes,
-                ha="center",
-                va="center",
-                fontsize=9,
-                color="#FFFFFF",
-                fontweight="semibold",
-            )
+        segments.append((cat, v, cursor, width))
         cursor += width
 
-    # Axis rule below the bar.
-    ax.plot(
-        [bar_left, bar_right],
-        [bar_y - 0.04, bar_y - 0.04],
-        transform=ax.transAxes,
-        color=RULE,
-        linewidth=0.5,
-    )
+    # Legend row: abbreviated labels so the row fits within the narrow bar width.
+    legend_parts = [f"{_CATEGORY_LABELS[cat]} {v:+.2f}" for cat, v, *_ in segments]
     ax.text(
         bar_left,
-        bar_y + bar_h + 0.05,
-        "VALUE DECOMPOSITION",
+        y_legend,
+        "   ".join(legend_parts),
         transform=ax.transAxes,
-        fontsize=9,
+        fontsize=7,
         color=TEXT,
-        fontweight="semibold",
-        va="bottom",
+        va="baseline",
+        family="DejaVu Sans Mono",
     )
-    return fig
+
+
+def _draw_player_identity(ax, focal: dict, season_label: str | None) -> None:
+    """Right column: name (big), position · team, season · minutes.
+
+    Y positions mirror the left column so the two sides read in sync.
+    """
+    name = focal.get("player_name") or ""
+    position = focal.get("position") or ""
+    team = focal.get("team") or ""
+    minutes = focal.get("minutes")
+    minutes_str = f"{minutes:.0f} min" if minutes is not None else ""
+
+    # Sit the identity block immediately to the right of the "pct vs pos" label
+    # — no empty column between the fpV cluster and the player info.
+    id_x = 0.30
+    ax.text(
+        id_x,
+        0.95,
+        name.upper(),
+        transform=ax.transAxes,
+        fontsize=10,
+        color=TEXT,
+        fontweight="bold",
+        va="top",
+    )
+    # Collapse the two sub-lines into one compact muted row.
+    sub_parts = [f"{position} · {team}".strip(" ·")]
+    if season_label:
+        sub_parts.append(season_label)
+    if minutes_str:
+        sub_parts.append(minutes_str)
+    ax.text(
+        id_x,
+        0.78,
+        " · ".join(p for p in sub_parts if p),
+        transform=ax.transAxes,
+        fontsize=8,
+        color=TEXT_MUTED,
+        va="top",
+    )

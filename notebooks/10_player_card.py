@@ -18,8 +18,6 @@ def _imports():
     from fpcard.render.card import load_card_data
     from fpcard.render.panel_a import render_panel_a
     from fpcard.render.panel_b import render_panel_b
-    from fpcard.render.panel_c import render_panel_c
-    from fpcard.render.panel_d import render_panel_d
     from fpcard.render.theme import configure_matplotlib
 
     configure_matplotlib()
@@ -29,8 +27,6 @@ def _imports():
         load_card_data,
         render_panel_a,
         render_panel_b,
-        render_panel_c,
-        render_panel_d,
     )
 
 
@@ -70,10 +66,9 @@ def _header(mo, player_dropdown):
         f"""
         # Football Player Card
 
-        A fit-for-purpose replacement for the radar plot. Four panels: headline
+        A fit-for-purpose replacement for the radar plot. Two panels: headline
         composite value with additive decomposition (A); grouped percentile ridges
-        with the peer distribution shown behind each metric (B); position-adapted
-        spatial view (C); nearest stylistic neighbours from a per-position PCA (D).
+        with the peer distribution shown behind each metric (B). Outfield players only.
 
         {player_dropdown}
         """
@@ -82,38 +77,23 @@ def _header(mo, player_dropdown):
 
 
 @app.cell
-def _title(mo, data, id_by_label, player_dropdown, pl):
+def _focal(id_by_label, player_dropdown):
     focal_id = id_by_label[player_dropdown.value]
-    focal_row = data.season.filter(pl.col("player_id") == focal_id).row(0, named=True)
-    title = mo.md(
-        f"""
-        ### {focal_row["player_name"]}
-        **{focal_row["position"]}** · {focal_row["team"]} · {data.season_label} · {focal_row["minutes"]:.0f} min
-        """
-    )
-    return focal_id, focal_row, title
+    return (focal_id,)
 
 
 @app.cell
-def _panel_a(render_panel_a, data, focal_id, title, mo):
-    fig_a = render_panel_a(focal_id, data.value)
-    mo.vstack([title, mo.as_html(fig_a)])
+def _panel_a(render_panel_a, data, focal_id, mo):
+    fig_a = render_panel_a(focal_id, data.value, season_label=data.season_label)
+    mo.as_html(fig_a)
     return (fig_a,)
 
 
 @app.cell
-def _panels_bc(render_panel_b, render_panel_c, data, focal_id, focal_row, mo):
+def _panel_b(render_panel_b, data, focal_id, mo):
     fig_b = render_panel_b(focal_id, data.season)
-    fig_c = render_panel_c(focal_id, focal_row["position"], data.events)
-    mo.hstack([mo.as_html(fig_b), mo.as_html(fig_c)], justify="start")
-    return fig_b, fig_c
-
-
-@app.cell
-def _panel_d(render_panel_d, data, focal_id, mo):
-    fig_d = render_panel_d(focal_id, data.pca_scores)
-    mo.as_html(fig_d)
-    return (fig_d,)
+    mo.as_html(fig_b)
+    return (fig_b,)
 
 
 if __name__ == "__main__":

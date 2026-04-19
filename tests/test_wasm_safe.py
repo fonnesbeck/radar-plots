@@ -16,8 +16,6 @@ REPO = Path(__file__).resolve().parents[1]
 APP_NOTEBOOK = REPO / "notebooks" / "10_player_card.py"
 RUNTIME_DIRS = [
     REPO / "src" / "fpcard" / "metrics",
-    REPO / "src" / "fpcard" / "embedding",
-    REPO / "src" / "fpcard" / "spatial",
     REPO / "src" / "fpcard" / "render",
 ]
 

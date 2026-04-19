@@ -37,11 +37,6 @@
       "pass pct"
     ]
   },
-  "gk_metrics": [
-    "gk_saves",
-    "gk_claims",
-    "gk_punches"
-  ],
   "metric_cols": [
     "shots_sr90",
     "goals_sr90",

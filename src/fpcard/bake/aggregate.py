@@ -19,6 +19,8 @@ PITCH_LENGTH = 120.0  # StatsBomb coordinate space
 PITCH_WIDTH = 80.0
 
 # Map StatsBomb position strings to our 8 position bins.
+# Goalkeepers are classified as GK but filtered out at the tail of
+# `build_player_season` — this card targets outfield players.
 _POSITION_BINS: dict[str, str] = {
     # GK
     "Goalkeeper": "GK",
@@ -233,13 +235,6 @@ def compute_match_metrics(events: pl.DataFrame) -> pl.DataFrame:
     is_fouled = pl.col("type") == "Foul Won"
     is_foul = pl.col("type") == "Foul Committed"
 
-    is_gk = pl.col("type") == "Goal Keeper"
-    gk_save = is_gk & pl.col("goalkeeper_type").is_in(
-        ["Shot Saved", "Shot Saved To Post", "Shot Saved Off Target"]
-    )
-    gk_claim = is_gk & (pl.col("goalkeeper_type") == "Collected")
-    gk_punch = is_gk & (pl.col("goalkeeper_type") == "Punch")
-
     # xA: shots' xG credited to the player who made the assisted pass.
     shots = e.filter(is_shot).select(["id", "player_id", "shot_statsbomb_xg"])
     assisted = e.filter(is_pass & pl.col("pass_assisted_shot_id").is_not_null()).select(
@@ -282,9 +277,6 @@ def compute_match_metrics(events: pl.DataFrame) -> pl.DataFrame:
         pl.col("id").filter(aerial_won).len().alias("aerials_won"),
         pl.col("id").filter(is_fouled).len().alias("fouls_won"),
         pl.col("id").filter(is_foul).len().alias("fouls_committed"),
-        pl.col("id").filter(gk_save).len().alias("gk_saves"),
-        pl.col("id").filter(gk_claim).len().alias("gk_claims"),
-        pl.col("id").filter(gk_punch).len().alias("gk_punches"),
     )
 
     out = agg.join(xa, on=["match_id", "player_id"], how="left").with_columns(
@@ -321,9 +313,6 @@ _COUNT_COLS = [
     "aerials_won",
     "fouls_won",
     "fouls_committed",
-    "gk_saves",
-    "gk_claims",
-    "gk_punches",
     "xa",
 ]
 
@@ -400,7 +389,10 @@ def build_player_season(
         ),
     )
 
-    return season.filter(pl.col("minutes") >= min_minutes).sort("minutes", descending=True)
+    # Exclude goalkeepers — they have a different metric space and the card targets outfielders.
+    return season.filter((pl.col("minutes") >= min_minutes) & (pl.col("position") != "GK")).sort(
+        "minutes", descending=True
+    )
 
 
 def write_player_season(

@@ -228,7 +228,7 @@ def render_panel_b(
         raise ValueError(f"player_id {focal_player_id} not in season frame")
     focal_position = focal["position"][0]
 
-    # Drop metrics that aren't valid for this position (GK-specific metrics).
+    # Drop any grouping metric we don't have a display column for.
     displayed_groups: dict[str, list[str]] = {}
     for g, metrics in grouping["groups"].items():
         keep = [m for m in metrics if m in _METRIC_COLUMN]

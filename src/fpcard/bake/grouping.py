@@ -4,8 +4,7 @@ Takes the per-player-season rates, applies empirical-Bayes shrinkage to reduce
 noise, standardizes within position, and fits a factor model with varimax
 rotation. Each metric is assigned to the factor it loads most strongly on.
 
-Position-specific metrics (GK saves/claims/punches) are handled as a separate
-goalkeeping group rather than forced into the outfield factor space.
+Goalkeepers are excluded from the analysis; this card targets outfield players.
 
 Outputs:
 - `data/artifacts/grouping.json` — {factor_name: [metric_columns]} plus metadata.
@@ -59,8 +58,6 @@ _OUTFIELD_SUCCESS_METRICS: dict[str, str] = {
     "passes_completed": "passes",
     "dribbles_completed": "dribbles",
 }
-
-_GK_METRICS = ["gk_saves", "gk_claims", "gk_punches"]
 
 # Positions included in outfield factor analysis.
 _OUTFIELD_POSITIONS = ["CB", "FB", "DM", "CM", "AM", "W", "CF"]
@@ -226,7 +223,6 @@ def write_grouping(grouping: dict, out_dir: Path = Path("data/artifacts")) -> No
         "n_factors": grouping["n_factors"],
         "n_rows": grouping["n_rows"],
         "groups": named,
-        "gk_metrics": _GK_METRICS,
         "metric_cols": grouping["metric_cols"],
     }
     (out_dir / "grouping.json").write_text(json.dumps(to_write, indent=2))
