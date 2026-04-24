@@ -1,65 +1,41 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
+  "method": "bayesian_cfa",
   "n_factors": 5,
-  "n_rows": 320,
+  "n_draws_total": 4000,
   "groups": {
+    "finishing": [
+      "xg",
+      "shots",
+      "goals"
+    ],
     "creation": [
+      "progressive passes",
       "xa",
       "key passes",
-      "progressive passes",
       "passes into final third",
-      "passes into box",
-      "crosses",
-      "through balls"
+      "passes into box"
     ],
-    "ball_carrying": [
+    "progression": [
       "progressive carries",
-      "clearances",
-      "ball recoveries",
+      "crosses",
+      "through balls",
       "dribbles completed",
       "dispossessed",
       "miscontrols"
+    ],
+    "possession": [
+      "pass pct",
+      "carries"
     ],
     "defending": [
       "tackles won",
       "interceptions",
       "blocks",
+      "clearances",
       "pressures",
+      "ball recoveries",
       "aerials won"
-    ],
-    "finishing": [
-      "shots",
-      "goals",
-      "xg"
-    ],
-    "possession": [
-      "carries",
-      "pass pct"
     ]
-  },
-  "metric_cols": [
-    "shots_sr90",
-    "goals_sr90",
-    "xg_sr90",
-    "xa_sr90",
-    "key_passes_sr90",
-    "progressive_passes_sr90",
-    "passes_into_final_third_sr90",
-    "passes_into_box_sr90",
-    "crosses_sr90",
-    "through_balls_sr90",
-    "progressive_carries_sr90",
-    "carries_sr90",
-    "tackles_won_sr90",
-    "interceptions_sr90",
-    "blocks_sr90",
-    "clearances_sr90",
-    "pressures_sr90",
-    "ball_recoveries_sr90",
-    "aerials_won_sr90",
-    "dribbles_completed_sr90",
-    "dispossessed_sr90",
-    "miscontrols_sr90",
-    "pass_pct_sb"
-  ]
+  }
 }

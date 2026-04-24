@@ -56,12 +56,15 @@ def render_card(
     if data.season.filter(pl.col("player_id") == focal_player_id).is_empty():
         raise ValueError(f"player_id {focal_player_id} not in season data")
 
+    panel_a_h = 2.6
+    panel_b_h = figsize[1] - panel_a_h
+
     fig = plt.figure(figsize=figsize, facecolor=CARD_BG)
     gs = fig.add_gridspec(
         nrows=2,
         ncols=1,
-        height_ratios=[0.20, 0.80],
-        hspace=0.06,
+        height_ratios=[panel_a_h, panel_b_h],
+        hspace=0.04,
         left=0.02,
         right=0.98,
         top=0.98,
@@ -72,13 +75,11 @@ def render_card(
         focal_player_id,
         data.value,
         season_label=data.season_label,
-        figsize=(figsize[0], figsize[1] * 0.20),
+        figsize=(figsize[0], panel_a_h),
     )
     _blit_onto(fig, gs[0, 0], panel_a_fig)
 
-    panel_b_fig = render_panel_b(
-        focal_player_id, data.season, figsize=(figsize[0], figsize[1] * 0.80)
-    )
+    panel_b_fig = render_panel_b(focal_player_id, data.season, figsize=(figsize[0], panel_b_h))
     _blit_onto(fig, gs[1, 0], panel_b_fig)
 
     for sub in (panel_a_fig, panel_b_fig):

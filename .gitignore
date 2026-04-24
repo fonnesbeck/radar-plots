@@ -15,8 +15,13 @@ dist/
 # Data
 data/cache/
 data/artifacts/*.parquet
+data/artifacts/*.nc
+data/artifacts/bayes_fit_diagnostics.json
 !data/artifacts/.gitkeep
 !data/artifacts/grouping.json
+
+# Session scratch
+plans/
 
 # Marimo runtime
 .marimo/

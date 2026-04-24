@@ -91,8 +91,18 @@ _METRIC_LABEL: dict[str, str] = {
 }
 
 
-# Top-to-bottom display order: offense → defense.
-_GROUP_ORDER = ("finishing", "creation", "possession", "ball_carrying", "defending")
+# Top-to-bottom display order: offense → defense. Includes the current
+# Bayesian-CFA labels (possession, progression) and the older classical
+# labels they replaced (ball_carrying), so the order is stable across either
+# grouping artifact.
+_GROUP_ORDER = (
+    "finishing",
+    "creation",
+    "progression",
+    "possession",
+    "ball_carrying",
+    "defending",
+)
 
 
 def _load_grouping(path: Path = Path("data/artifacts/grouping.json")) -> dict:
