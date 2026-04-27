@@ -14,6 +14,7 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[1]
 APP_NOTEBOOK = REPO / "notebooks" / "10_player_card.py"
+BLOG_NOTEBOOK = REPO / "notebooks" / "20_blog_post.py"
 RUNTIME_DIRS = [
     REPO / "src" / "fpcard" / "metrics",
     REPO / "src" / "fpcard" / "render",
@@ -60,10 +61,11 @@ def test_runtime_package_is_wasm_safe(source_dir: Path) -> None:
     )
 
 
-def test_app_notebook_is_wasm_safe() -> None:
-    """The marimo app notebook must not pull in any forbidden module."""
-    if not APP_NOTEBOOK.exists():
-        pytest.skip(f"{APP_NOTEBOOK.name} not created yet (Phase 8)")
+@pytest.mark.parametrize("notebook", [APP_NOTEBOOK, BLOG_NOTEBOOK], ids=lambda p: p.name)
+def test_notebook_is_wasm_safe(notebook: Path) -> None:
+    """Every shippable marimo notebook must stay WASM-safe."""
+    if not notebook.exists():
+        pytest.skip(f"{notebook.name} not created yet")
 
-    hits = _forbidden_hits(_imported_modules(APP_NOTEBOOK))
-    assert not hits, f"WASM-unsafe imports in {APP_NOTEBOOK.name}: {hits}"
+    hits = _forbidden_hits(_imported_modules(notebook))
+    assert not hits, f"WASM-unsafe imports in {notebook.name}: {hits}"

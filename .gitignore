@@ -25,6 +25,7 @@ plans/
 
 # Marimo runtime
 .marimo/
+__marimo__/
 
 # Editor
 .vscode/

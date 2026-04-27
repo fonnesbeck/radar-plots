@@ -46,6 +46,9 @@ factor-analyzer = ">=0.5"
 pytest = ">=8"
 ruff = ">=0.6"
 
+[feature.dev.pypi-dependencies]
+playwright = ">=1.58.0, <2"
+
 # -----------------------------------------------------------------------------
 # Environments
 # -----------------------------------------------------------------------------
@@ -71,7 +74,10 @@ format = "ruff format ."
 check = { depends-on = ["lint", "test"] }
 app = "marimo run notebooks/10_player_card.py"
 edit = "marimo edit notebooks/10_player_card.py"
+edit-blog = "marimo edit --watch notebooks/20_blog_post.py"
 export = "marimo export html-wasm --mode run notebooks/10_player_card.py -o dist/player_card.html"
+export-blog = "marimo export html-wasm --mode run notebooks/20_blog_post.py -o dist/blog.html"
+serve-blog = { cmd = "cp -r data dist/ && python -m http.server 8765 --directory dist", depends-on = ["export-blog"] }
 card = "python -m fpcard.cli"
 
 [feature.bake.tasks]
