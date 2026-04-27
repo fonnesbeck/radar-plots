@@ -208,17 +208,18 @@ def _title(mo):
 
     *A fit-for-purpose replacement for the football player radar.*
 
-    The radar plot — spider chart, star chart, whatever you call it — is
-    the dominant way football analytics summarises a player across a set
-    of metrics. StatsBomb, The Athletic, FBref, and most analytics
+    The radar plot is
+    the dominant way soccer analytics summarizes a player across a set
+    of key skill metrics. StatsBomb, The Athletic, FBref, and most analytics
     accounts on social media use them. They look analytical. They
-    compress a lot of numbers into one distinctive shape. They are also,
-    on inspection, a remarkably poor way to read a player: the polygon
-    the reader perceives is driven at least as much by arbitrary choices
-    the designer made as it is by the underlying numbers. In this post I
-    demonstrate that claim four separate ways, survey what the
-    visualisations that *do* work have in common, and present the
-    replacement I built for the radar.
+    compress a lot of numbers into one distinctive shape. But they are also,
+    on reflection, a remarkably poor way to read a player: the polygon
+    the reader perceives is driven more by arbitrary choices
+    the designer made as it is by the underlying numbers. The objections to the
+    use of radar plots are not new, but I want to pull together
+    these issues in one place, survey what the
+    visualisations that *do* work have in common, and present an idea for
+    replacing radar plots based on ideas that have been successful elsewhere.
     """)
     return
 
@@ -234,6 +235,17 @@ def _act1_header(mo):
     lopsidedness. None of those perceptual features correspond to
     anything real about the player. They are artifacts of how the chart
     is constructed.
+
+    The root of the problem is that radars use *lines* to represent
+    *categorical* data. The line segments connecting one metric's value
+    to the next imply a relationship between those metrics — a slope, an
+    interpolation, a path the eye can travel — but no such relationship
+    exists. *xG* and *tackles* are not points on a continuum; the segment
+    between them is graphical fiction. Everything that goes wrong with
+    radars follows from those fictional segments. They are what makes the
+    ordering matter, what closes the polygon, and what gives the polygon
+    the area the reader ends up reading. The next three sections each
+    take one consequence in turn.
     """)
     return
 
@@ -260,21 +272,10 @@ def _grid_nine(by_id, mo, np, plt, roster):
     g_saul = by_id[roster["saul"]]
     grid_pcts = g_saul["pcts_8"]
     grid_seeds = [1, 4, 7, 11, 18, 22, 27, 33, 41]
-    grid_readings = [
-        "«the specialist»",
-        "«the two-way midfielder»",
-        "«the raw engine»",
-        "«the creator»",
-        "«the lopsided fringe player»",
-        "«the balanced eight»",
-        "«the workhorse»",
-        "«the attacking winger»",
-        "«the destroyer»",
-    ]
-    fig_grid = plt.figure(figsize=(7.4, 8.4), dpi=110, facecolor="white")
+    fig_grid = plt.figure(figsize=(7.4, 7.6), dpi=110, facecolor="white")
     n_spokes = len(grid_pcts)
     angles = np.linspace(0, 2 * np.pi, n_spokes, endpoint=False)
-    for g_k, (seed, reading) in enumerate(zip(grid_seeds, grid_readings, strict=True)):
+    for g_k, seed in enumerate(grid_seeds):
         ax_k = fig_grid.add_subplot(3, 3, g_k + 1, projection="polar")
         g_rng_k = np.random.default_rng(seed)
         g_perm = g_rng_k.permutation(n_spokes)
@@ -293,7 +294,6 @@ def _grid_nine(by_id, mo, np, plt, roster):
         ax_k.grid(color="#D0D0D0", linewidth=0.4)
         ax_k.spines["polar"].set_color("#D0D0D0")
         ax_k.spines["polar"].set_linewidth(0.4)
-        ax_k.set_title(reading, fontsize=8.5, pad=6, color="#1E1E1E")
     fig_grid.suptitle(
         f"The same player under nine orderings — {g_saul['name']}, 2015/16",
         fontsize=10.5,
@@ -309,11 +309,13 @@ def _grid_caption(by_id, mo, roster):
     gc_saul_name = by_id[roster["saul"]]["name"]
     mo.md(
         rf"""
-        Nine polygons. Nine plausible-looking player profiles. The captions
-        below each tile are the kind of short inferences scouts and
-        analytics writers make from a radar shape; none is supported by
-        anything in the numbers. {gc_saul_name} did not play nine different
-        seasons. He played one.
+        Nine polygons, one player, one season. The percentile values are
+        identical in every tile; only the angular ordering changes. Any
+        "reading" you might attach to a given shape — workhorse, specialist,
+        destroyer — would come from the axis labels you saw alongside it,
+        not from the shape itself. Strip the labels and the shape on its own
+        tells you nothing about the player. {gc_saul_name} did not play nine
+        different seasons. He played one.
         """
     )
     return
@@ -564,23 +566,35 @@ def _steelman(mo):
     mo.md(r"""
     ### Where radars earn their keep, to be fair
 
-    Before I replace them, I should name what works. Radars are
-    *compact* — a whole multi-metric profile in a small square,
-    which is why they survive on analytics Twitter where real estate
-    is tight. They are *recognisable* — a reader who has trained on
-    radars associates the polygon shape with "player profile," and a
-    distinctive polygon is memorable even if the distinction is
-    partly artifact. And at the extremes radars are legible — a
-    player who is at the 95th percentile on everything draws an
-    unmistakably full polygon; a player at the 5th percentile draws
-    a dot. The canonical defence is StatsBomb's
+    Before I replace them, I should name what works. Radars do make sense
+    when there is some compelling logic for the radial arrangement of
+    values — usually *temporal* (hours of the day, months of the year),
+    *spatial* (compass directions, shot angles), or, occasionally,
+    *intuitive groupings* whose adjacency carries real meaning. In those
+    cases the polygon's shape is reading off a true structure in the
+    data: the line from 3 o'clock to 4 o'clock means something because
+    3 and 4 are actually next to each other. None of that is true of
+    *xG, tackles, pass completion, aerials won*. The metrics are
+    categorical and unordered; the radial arrangement is a designer's
+    choice, not a property of the data.
+
+    The other things radars have going for them are presentational.
+    They are *compact* — a whole multi-metric profile in a small square,
+    which is why they survive on analytics Twitter where real estate is
+    tight. They are *recognisable* — a reader who has trained on radars
+    associates the polygon shape with "player profile," and a
+    distinctive polygon is memorable even if the distinction is partly
+    artifact. And at the extremes radars are legible — a player at the
+    95th percentile on everything draws an unmistakably full polygon; a
+    player at the 5th percentile draws a dot. The canonical defence is
+    StatsBomb's
     *[Understand Football Radars (For Mugs and
     Muggles)](https://blogarchive.statsbomb.com/articles/soccer/understand-football-radars-for-mugs-and-muggles/)*,
     which argues the format is fine if you read it carefully. The
-    problems I just demonstrated live in the middle 80% of cases,
-    which is where most players actually are, and most of what a
-    reader takes from a radar is the shape regardless of how
-    carefully they meant to read.
+    problems I just demonstrated live in the middle 80% of cases, which
+    is where most players actually are, and most of what a reader takes
+    from a radar is the shape regardless of how carefully they meant to
+    read.
     """)
     return
 
@@ -625,18 +639,28 @@ def _savant_strip(by_id, mo, np, percentile_color, plt, radar_labels, roster):
     ax_sv.tick_params(axis="x", labelsize=7)
     for sv_sp in ("top", "right"):
         ax_sv.spines[sv_sp].set_visible(False)
-    ax_sv.set_title(f"Percentile strip — {sv_saul['name']}, 2015/16", fontsize=10, pad=8)
+    ax_sv.set_title(
+        f"Percentile strip — {sv_saul['name']}, 2015/16", fontsize=10, pad=8
+    )
     fig_sv.tight_layout()
     mo.vstack(
         [
             mo.md(
                 r"""
+                The visual-perception literature has been unambiguous about this
+                for forty years: *positions along a quantitative scale are much
+                easier to compare when they are laid out linearly along a single
+                vertical or horizontal axis.* Length on a shared baseline is the
+                most accurate quantitative encoding humans have; angle, area, and
+                radial position — the three encodings a radar relies on — sit
+                near the bottom of the same ranking. The fix follows directly
+                from the diagnosis.
+
                 The dominant alternative in baseball analytics is the
-                **percentile bar strip**, popularised by Baseball
-                Savant. Each metric gets a horizontal bar on a diverging
-                colour scale; the metric is named on the left, the bar
-                extends to the percentile on the right. The same player
-                and the same eight metrics:
+                **percentile bar strip**, popularised by Baseball Savant. Each
+                metric gets a horizontal bar on a diverging colour scale; the
+                metric is named on the left, the bar extends to the percentile
+                on the right. The same player and the same eight metrics:
                 """
             ),
             mo.as_html(fig_sv),
