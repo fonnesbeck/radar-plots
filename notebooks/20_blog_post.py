@@ -208,15 +208,14 @@ def _title(mo):
 
     *A fit-for-purpose replacement for the football player radar.*
 
-    Radar plots are everywhere in football analytics. StatsBomb,
+    Radar plots are everywhere in football (soccer) analytics. StatsBomb,
     The Athletic, FBref, and most analytics accounts on social media use
-    them. They look analytical. They
+    them. They look rigorous. They
     compress a lot of numbers into one distinctive shape. But they are also,
-    on reflection, a remarkably poor way to read a player: the polygon
+    on reflection, a remarkably poor way to read a player: the polygon that
     the reader perceives is driven more by arbitrary choices
     the designer made than by the underlying numbers. The objections to the
-    use of radar plots are not new, but I want to pull together
-    these issues in one place, survey what the
+    use of radar plots are not new, but I want to summarize them, survey what
     visualisations that *do* work have in common, and present an idea for
     replacing radar plots based on ideas that have been successful elsewhere.
     """)
@@ -235,6 +234,106 @@ def _act1_header(mo):
     anything real about the player. They are artifacts of how the chart
     is constructed.
 
+    Here is what one looks like in the wild — eight per-90 metrics for
+    Saúl Ñíguez at Atlético Madrid in 2015/16, drawn in the
+    [StatsBomb](https://blogarchive.statsbomb.com/articles/soccer/understand-football-radars-for-mugs-and-muggles/)
+    template that most readers will recognise.
+    """)
+    return
+
+
+@app.cell
+def _typical_radar(by_id, mo, np, plt, radar_labels, roster, season_label):
+    """A canonical, polished StatsBomb-style radar — the genre as it
+    appears in scouting reports and on analytics Twitter."""
+    typ = by_id[roster["saul"]]
+    typ_pcts = np.asarray(typ["pcts_8"], dtype=float)
+    typ_raws = typ["raws_8"]
+    typ_n = len(radar_labels)
+    typ_angles = np.linspace(0, 2 * np.pi, typ_n, endpoint=False)
+    typ_ca = np.append(typ_angles, typ_angles[0])
+    typ_cv = np.append(typ_pcts, typ_pcts[0])
+
+    typ_fig = plt.figure(figsize=(7.2, 7.2), dpi=130, facecolor="white")
+    typ_ax = typ_fig.add_subplot(111, projection="polar")
+    typ_ax.set_position((0.20, 0.08, 0.60, 0.72))
+    typ_ax.set_theta_offset(np.pi / 2)
+    typ_ax.set_theta_direction(-1)
+    typ_ax.set_ylim(0, 100)
+
+    typ_band_theta = np.linspace(0, 2 * np.pi, 200)
+    for typ_r_in, typ_r_out, typ_c in [
+        (0, 25, "#F4F4F4"),
+        (25, 50, "#EBEBEB"),
+        (50, 75, "#E0E0E0"),
+        (75, 100, "#D2D2D2"),
+    ]:
+        typ_ax.fill_between(
+            typ_band_theta,
+            typ_r_in,
+            typ_r_out,
+            color=typ_c,
+            zorder=0,
+            linewidth=0,
+        )
+
+    typ_ax.fill(typ_ca, typ_cv, color="#2A60A8", alpha=0.45, zorder=3)
+    typ_ax.plot(typ_ca, typ_cv, color="#0F2A55", linewidth=1.8, zorder=4)
+    typ_ax.scatter(typ_angles, typ_pcts, s=30, color="#0F2A55", zorder=5)
+
+    typ_ax.set_xticks(typ_angles)
+    typ_ax.set_xticklabels([])
+    typ_ax.set_yticks([25, 50, 75])
+    typ_ax.set_yticklabels([])
+    typ_ax.spines["polar"].set_color("#A0A0A0")
+    typ_ax.spines["polar"].set_linewidth(0.8)
+    typ_ax.grid(color="#FFFFFF", linewidth=1.2, zorder=1)
+
+    for typ_ang, typ_lbl, typ_raw in zip(typ_angles, radar_labels, typ_raws, strict=True):
+        typ_x = np.cos(np.pi / 2 - typ_ang)
+        typ_y = np.sin(np.pi / 2 - typ_ang)
+        typ_dx = typ_x * 32
+        typ_dy = typ_y * 32
+        typ_ha = "center" if abs(typ_x) < 0.2 else ("left" if typ_x > 0 else "right")
+        typ_va = "center" if abs(typ_y) < 0.2 else ("bottom" if typ_y > 0 else "top")
+        typ_ax.annotate(
+            f"{typ_lbl}\n{typ_raw:.2f}",
+            xy=(typ_ang, 100),
+            xycoords="data",
+            xytext=(typ_dx, typ_dy),
+            textcoords="offset points",
+            ha=typ_ha,
+            va=typ_va,
+            fontsize=9.5,
+            fontweight="bold",
+            color="#1B1B1B",
+            annotation_clip=False,
+        )
+
+    typ_fig.text(
+        0.5,
+        0.94,
+        f"{typ['name']} — {typ['team']} ({typ['position']})\n"
+        f"{season_label} · {typ['minutes']:.0f} min",
+        fontsize=10.5,
+        color="#1B1B1B",
+        ha="center",
+        va="bottom",
+        linespacing=1.4,
+    )
+    mo.as_html(typ_fig)
+    return
+
+
+@app.cell(hide_code=True)
+def _typical_radar_caption(mo):
+    mo.md(r"""
+    Each spoke is a per-90 metric; each metric's value is encoded as
+    distance from the center on a percentile scale; the polygon is filled
+    to give the reader a memorable silhouette; raw per-90 values are
+    printed alongside the metric labels so the reader can sanity-check
+    against the rank. This is the format the rest of the post is about.
+
     The root of the problem is that radars use *lines* to connect
     *independent* quantitative dimensions. The line segments between one
     metric's value and the next imply a relationship — a slope, an
@@ -243,8 +342,8 @@ def _act1_header(mo):
     between them is graphical fiction. Everything that goes wrong with
     radars follows from those fictional segments. They are what makes the
     ordering matter, what closes the polygon, and what gives the polygon
-    the area the reader ends up reading. The next three sections each
-    take one consequence in turn.
+    the area the reader ends up reading. The sections that follow take
+    one consequence at a time.
     """)
     return
 
