@@ -161,8 +161,17 @@ def _draw_metric_row(
     fv = float(np.clip(focal_value, lo, hi))
     fd = np.interp(fv, grid, density)
     focal_color = percentile_color(focal_pct)
-    ax.plot([fv, fv], [0, fd], color=focal_color, linewidth=1.25, alpha=0.9)
-    ax.scatter([fv], [fd], s=42, color=focal_color, edgecolor=FOCAL, linewidths=0.6, zorder=3)
+    ax.plot([fv, fv], [0, fd], color=focal_color, linewidth=1.25, alpha=0.9, clip_on=False)
+    ax.scatter(
+        [fv],
+        [fd],
+        s=42,
+        color=focal_color,
+        edgecolor=FOCAL,
+        linewidths=0.6,
+        zorder=5,
+        clip_on=False,
+    )
 
     ax.set_xlim(lo, hi)
     ax.set_ylim(0, density.max() * 1.25)
@@ -263,10 +272,25 @@ def render_panel_b(
     focal_scored = scored.filter(pl.col("player_id") == focal_player_id).row(0, named=True)
     peers = scored.filter(pl.col("position") == focal_position)
 
-    # Layout: one axis per metric plus a header row per group.
-    total_rows = sum(len(ms) for ms in displayed_groups.values()) + len(displayed_groups)
+    # Layout: one axis per metric plus a header row per group. Header rows are
+    # taller, with the header text anchored low — that puts whitespace above
+    # each header so it visually belongs to the group below, not above.
+    height_ratios: list[float] = []
+    for ms in displayed_groups.values():
+        height_ratios.append(1.8)
+        height_ratios.extend([1.0] * len(ms))
+    total_rows = len(height_ratios)
     fig = plt.figure(figsize=figsize)
-    gs = fig.add_gridspec(total_rows, 1, hspace=0.2, left=0.28, right=0.86, top=0.97, bottom=0.02)
+    gs = fig.add_gridspec(
+        total_rows,
+        1,
+        hspace=0.2,
+        left=0.28,
+        right=0.86,
+        top=0.97,
+        bottom=0.02,
+        height_ratios=height_ratios,
+    )
 
     row = 0
     for g, metrics in displayed_groups.items():
@@ -281,7 +305,7 @@ def render_panel_b(
         hax.axis("off")
         hax.text(
             -0.01,
-            0.5,
+            0.18,
             g.replace("_", " ").upper(),
             transform=hax.transAxes,
             ha="right",
@@ -292,7 +316,7 @@ def render_panel_b(
         )
         hax.text(
             1.02,
-            0.5,
+            0.18,
             f"{group_mean:.0f}",
             transform=hax.transAxes,
             ha="left",
@@ -302,8 +326,8 @@ def render_panel_b(
             fontweight="bold",
             family="DejaVu Sans Mono",
         )
-        # Light horizontal rule across the group header.
-        hax.axhline(0.1, color=RULE, linewidth=0.5)
+        # Light horizontal rule under the group header, close to the metrics below.
+        hax.axhline(0.05, color=RULE, linewidth=0.5)
         row += 1
         for m in metrics:
             ax = fig.add_subplot(gs[row])
