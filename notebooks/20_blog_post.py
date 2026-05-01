@@ -210,13 +210,12 @@ def _title(mo):
 
     Radar plots are everywhere in football (soccer) analytics. StatsBomb,
     The Athletic, FBref, and most analytics accounts on social media use
-    them. They look rigorous. They
-    compress a lot of numbers into one distinctive shape. But they are also,
+    them. They are eye-catching and
+    compress a lot of metrics into one distinctive shape. But they are also,
     on reflection, a remarkably poor way to read a player: the polygon that
     the reader perceives is driven more by arbitrary choices
-    the designer made than by the underlying numbers. The objections to the
-    use of radar plots are not new, but I want to summarize them, survey what
-    visualisations that *do* work have in common, and present an idea for
+    the designer made than by the underlying numbers. The myriad problems with the radar plot as data visualization tool are not new, but I want to summarize them, survey what
+    visualizations that *do* work have in common, and present an idea for
     replacing radar plots based on ideas that have been successful elsewhere.
     """)
     return
@@ -225,11 +224,10 @@ def _title(mo):
 @app.cell(hide_code=True)
 def _act1_header(mo):
     mo.md(r"""
-    ## What radars actually show you
+    ## What's on the radar?
 
     A radar plot takes a vector of percentiles and draws it as a closed
-    polygon in two dimensions. The reader perceives the polygon as a
-    shape — they see area, aspect ratio, pointiness, balance,
+    polygon in two dimensions. The reader perceives the shape of the polygon — they see area, aspect ratio, pointiness, balance,
     lopsidedness. None of those perceptual features correspond to
     anything real about the player. They are artifacts of how the chart
     is constructed.
@@ -331,19 +329,15 @@ def _typical_radar_caption(mo):
     Each spoke is a per-90 metric; each metric's value is encoded as
     distance from the center on a percentile scale; the polygon is filled
     to give the reader a memorable silhouette; raw per-90 values are
-    printed alongside the metric labels so the reader can sanity-check
-    against the rank. This is the format the rest of the post is about.
+    printed alongside the metric labels so the reader can reference it
+    against the rank.
 
     The root of the problem is that radars use *lines* to connect
-    *independent* quantitative dimensions. The line segments between one
+    independent quantitative dimensions. The line segments between one
     metric's value and the next imply a relationship — a slope, an
     interpolation, a path the eye can travel — but no such relationship
     exists. *xG* and *tackles* are not points on a continuum; the segment
-    between them is graphical fiction. Everything that goes wrong with
-    radars follows from those fictional segments. They are what makes the
-    ordering matter, what closes the polygon, and what gives the polygon
-    the area the reader ends up reading. The sections that follow take
-    one consequence at a time.
+    between them is just an adornment.
     """)
     return
 
