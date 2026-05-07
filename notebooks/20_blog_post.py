@@ -166,7 +166,6 @@ def _viz_helpers(np, plt):
     return (
         gaussian_kde,
         percentile_color,
-        polygon_area,
         render_radar,
         spoke_area_contributions,
     )
@@ -198,7 +197,7 @@ def _enumerate_helpers(np):
         i_max = int(np.argmax(areas))
         return idx[i_min].tolist(), idx[i_max].tolist(), float(areas[i_min]), float(areas[i_max])
 
-    return (extreme_orderings,)
+    return
 
 
 @app.cell(hide_code=True)
@@ -208,15 +207,17 @@ def _title(mo):
 
     *A fit-for-purpose replacement for the football player radar.*
 
-    Radar plots are everywhere in football (soccer) analytics. StatsBomb,
-    The Athletic, FBref, and most analytics accounts on social media use
-    them. They are eye-catching and
-    compress a lot of metrics into one distinctive shape. But they are also,
-    on reflection, a remarkably poor way to read a player: the polygon that
-    the reader perceives is driven more by arbitrary choices
-    the designer made than by the underlying numbers. The myriad problems with the radar plot as data visualization tool are not new, but I want to summarize them, survey what
-    visualizations that *do* work have in common, and present an idea for
-    replacing radar plots based on ideas that have been successful elsewhere.
+    Radar plots are everywhere in football (soccer) analytics.
+    StatsBomb, The Athletic, FBref, and most analytics accounts on
+    social media use them, and they arrive in my inbox through various football
+    newsletters I subscribe to. They are eye-catching and compress a lot
+    of metrics into one distinctive shape. But they are also, on
+    reflection, a remarkably poor way to read a player: the polygon
+    the reader perceives is driven more by arbitrary choices the
+    analyst made than by the underlying numbers. The problems are
+    not new, but this post summarizes them, surveys what the
+    visualisations that *do* work have in common, and proposes a
+    replacement built from those principles.
     """)
     return
 
@@ -227,15 +228,15 @@ def _act1_header(mo):
     ## What's on the radar?
 
     A radar plot takes a vector of percentiles and draws it as a closed
-    polygon in two dimensions. The reader perceives the shape of the polygon — they see area, aspect ratio, pointiness, balance,
-    lopsidedness. None of those perceptual features correspond to
+    polygon in two dimensions. The reader perceives the shape of the polygon; they see area, aspect ratio, pointiness, balance,
+    lopsidedness. Yet, none of those perceptual features correspond to
     anything real about the player. They are artifacts of how the chart
     is constructed.
 
-    Here is what one looks like in the wild — eight per-90 metrics for
+    Here is what one looks like in the wild. It includes eight per-90 metrics for
     Saúl Ñíguez at Atlético Madrid in 2015/16, drawn in the
     [StatsBomb](https://blogarchive.statsbomb.com/articles/soccer/understand-football-radars-for-mugs-and-muggles/)
-    template that most readers will recognise.
+    template that most readers will recognize.
     """)
     return
 
@@ -326,18 +327,11 @@ def _typical_radar(by_id, mo, np, plt, radar_labels, roster, season_label):
 @app.cell(hide_code=True)
 def _typical_radar_caption(mo):
     mo.md(r"""
-    Each spoke is a per-90 metric; each metric's value is encoded as
+    Each spoke is a per-90 minute metric; each metric's value is encoded as
     distance from the center on a percentile scale; the polygon is filled
-    to give the reader a memorable silhouette; raw per-90 values are
+    to give the reader a memorable silhouette. Raw per-90 values are
     printed alongside the metric labels so the reader can reference it
     against the rank.
-
-    The root of the problem is that radars use *lines* to connect
-    independent quantitative dimensions. The line segments between one
-    metric's value and the next imply a relationship — a slope, an
-    interpolation, a path the eye can travel — but no such relationship
-    exists. *xG* and *tackles* are not points on a continuum; the segment
-    between them is just an adornment.
     """)
     return
 
@@ -345,27 +339,25 @@ def _typical_radar_caption(mo):
 @app.cell(hide_code=True)
 def _subsec_11(mo):
     mo.md(r"""
-    ### The angular ordering is arbitrary
+    ### Order and adjacency are arbitrary
 
-    There is no intrinsic order among football's per-90 metrics.
+    There is no intrinsic order among a given set of football metrics.
     *xG, tackles, pass completion, aerials won* are independent
-    quantitative dimensions — you pick an ordering, publish it, and
-    the reader internalises whatever meaning the shape suggests. Any ordering is defensible; many orderings get published
-    across different outlets. The grid below shows the same player's
-    eight percentiles rendered under nine different orderings. The
-    percentile values are identical in every tile — only the angular
-    assignment changes.
+    quantitative dimensions. The deeper problem is that a radar is an
+    inherently spatial display, and spatial displays invite spatial
+    inference. When two spokes are drawn next to each other, the brain
+    reads them as neighbours, as if *xG* and *pass completion* belonged
+    together because they are physically close on the page (they are
+    even joined together by a line). But that proximity is an analyst's
+    choice, not an inherent property of the data. The radar borrows
+    the visual grammar of maps and diagrams, where *near* means related
+    and *far* means independent, and applies it to a set of dimensions
+    that have no natural topology. The reader's brain tries to interpret
+    the shape though it is in fact arbitrary.
 
-    StatsBomb's original radar tutorial presents named "player type
-    shapes" — the Starfish of Futility, the Bowtie of Sadness, the Pure
-    Goalscorer, the Elite Creative Passer. These are presented as
-    discoveries about player identity, but they are actually discoveries
-    about polygon geometry under a fixed axis ordering. A "Bowtie of
-    Sadness" is simply two strong metrics placed on opposite sides of
-    the polygon. Reorder the axes and the bowtie collapses into an
-    unremarkable blob; the player is the same, but the "type"
-    evaporates. Ted Knutson himself concedes: *"Order of variables
-    matters."*
+    The grid below shows the same eight percentiles for a particular player
+    rendered under nine different orderings. The percentile values are
+    identical in every tile; only the angular assignment changes.
     """)
     return
 
@@ -407,263 +399,87 @@ def _grid_nine(by_id, mo, np, plt, roster):
     return
 
 
-@app.cell
-def _grid_caption(by_id, mo, roster):
-    gc_saul_name = by_id[roster["saul"]]["name"]
-    mo.md(
-        rf"""
-        Nine polygons, one player, one season. The percentile values are
-        identical in every tile; only the angular ordering changes. Any
-        "reading" you might attach to a given shape — workhorse, specialist,
-        destroyer — would come from the axis labels you saw alongside it,
-        not from the shape itself. Strip the labels and the shape on its own
-        tells you nothing about the player. {gc_saul_name} did not play nine
-        different seasons. He played one.
-        """
-    )
-    return
-
-
-@app.cell
-def _player_type_demo(
-    by_id,
-    extreme_orderings,
-    mo,
-    np,
-    plt,
-    radar_labels,
-    roster,
-):
-    """Recreate a 'player type' shape and show it collapse under reordering."""
-    pt_focal = by_id[roster["messi"]]
-    pt_pcts = np.asarray(pt_focal["pcts_8"], dtype=float)
-    pt_n = len(radar_labels)
-    pt_angles = np.linspace(0, 2 * np.pi, pt_n, endpoint=False)
-
-    pt_i_min, pt_i_max, pt_a_min, pt_a_max = extreme_orderings(pt_pcts)
-    pt_ratio = pt_a_max / pt_a_min if pt_a_min > 0 else float("inf")
-
-    pt_fig = plt.figure(figsize=(7.8, 3.8), dpi=120, facecolor="white")
-
-    # Left: smallest-area ordering (collapsed / "starfish")
-    pt_labels_min = [radar_labels[i] for i in pt_i_min]
-    pt_pcts_min = [pt_pcts[i] for i in pt_i_min]
-    pt_ax_l = pt_fig.add_subplot(1, 2, 1, projection="polar")
-    pt_ax_l.set_theta_offset(np.pi / 2)
-    pt_ax_l.set_theta_direction(-1)
-    pt_ca = np.append(pt_angles, pt_angles[0])
-    pt_cv = np.append(pt_pcts_min, pt_pcts_min[0])
-    pt_ax_l.plot(pt_ca, pt_cv, color="#1B3E6F", linewidth=1.2)
-    pt_ax_l.fill(pt_ca, pt_cv, color="#2A60A8", alpha=0.35)
-    pt_ax_l.set_ylim(0, 100)
-    pt_ax_l.set_yticklabels([])
-    pt_ax_l.set_xticks(pt_angles)
-    pt_ax_l.set_xticklabels(pt_labels_min, fontsize=8, color="#333")
-    pt_ax_l.grid(color="#D0D0D0", linewidth=0.5)
-    pt_ax_l.set_title(f"Smallest polygon · area {pt_a_min:,.0f}", fontsize=9, pad=10)
-
-    # Right: largest-area ordering (swollen / "all-around")
-    pt_labels_max = [radar_labels[i] for i in pt_i_max]
-    pt_pcts_max = [pt_pcts[i] for i in pt_i_max]
-    pt_ax_r = pt_fig.add_subplot(1, 2, 2, projection="polar")
-    pt_ax_r.set_theta_offset(np.pi / 2)
-    pt_ax_r.set_theta_direction(-1)
-    pt_ca_r = np.append(pt_angles, pt_angles[0])
-    pt_cv_r = np.append(pt_pcts_max, pt_pcts_max[0])
-    pt_ax_r.plot(pt_ca_r, pt_cv_r, color="#1B3E6F", linewidth=1.2)
-    pt_ax_r.fill(pt_ca_r, pt_cv_r, color="#2A60A8", alpha=0.35)
-    pt_ax_r.set_ylim(0, 100)
-    pt_ax_r.set_yticklabels([])
-    pt_ax_r.set_xticks(pt_angles)
-    pt_ax_r.set_xticklabels(pt_labels_max, fontsize=8, color="#333")
-    pt_ax_r.grid(color="#D0D0D0", linewidth=0.5)
-    pt_ax_r.set_title(f"Largest polygon · area {pt_a_max:,.0f}", fontsize=9, pad=10)
-
-    pt_fig.tight_layout()
-    mo.md(
-        rf"""
-        The same player, the same eight numbers, the two extremes of the
-        40,320 possible orderings. Left: the smallest polygon the
-        designer could draw of this player — a "Starfish of Futility"
-        that reads as narrow and limited. Right: the largest polygon —
-        an "All Around Super Forward" that reads as dominant across
-        every dimension. The area differs by a factor of
-        **{pt_ratio:.1f}×**. The underlying eight numbers are identical.
-        StatsBomb's "[Understand Football Radars (For Mugs and
-        Muggles)](https://blogarchive.statsbomb.com/articles/soccer/understand-football-radars-for-mugs-and-muggles/)"
-        presents these shapes as player archetypes; what the shapes
-        actually archetype is polygon geometry.
-
-        {mo.as_html(pt_fig)}
-        """
-    )
-    return
-
-
-@app.cell(hide_code=True)
-def _subsec_12(mo):
-    mo.md(r"""
-    ### Adjacency is the mechanism
-
-    It is not quite correct to say "the ordering" matters, since
-    rotating all axes by the same amount just spins the whole polygon
-    without changing its shape or area. The thing that
-    matters is *which values are next to which other values* — the
-    adjacencies. The polygon area for a sequence of radii at equal
-    angular steps has a closed form:
-
-    $$A = \tfrac{1}{2} \sin\!\left(\tfrac{2\pi}{n}\right) \sum_i r_i \, r_{i+1}.$$
-
-    Every term is a product of adjacent values. A designer who places
-    two large percentiles next to each other is choosing to produce a
-    larger polygon than a designer who spaces them apart. Below, the
-    smallest- and largest-area orderings of this player's real numbers.
-    """)
-    return
-
-
-@app.cell
-def _adjacency_real(
-    by_id,
-    extreme_orderings,
-    mo,
-    radar_labels,
-    render_radar,
-    roster,
-):
-    adj_saul = by_id[roster["saul"]]
-    adj_pcts = adj_saul["pcts_8"]
-    adj_i_min, adj_i_max, adj_a_min, adj_a_max = extreme_orderings(adj_pcts)
-    labels_min = [radar_labels[i] for i in adj_i_min]
-    labels_max = [radar_labels[i] for i in adj_i_max]
-    pcts_min = [adj_pcts[i] for i in adj_i_min]
-    pcts_max = [adj_pcts[i] for i in adj_i_max]
-    fig_min = render_radar(
-        labels_min, pcts_min, title=f"Smallest polygon · area {adj_a_min:,.0f}", figsize=(3.6, 3.6)
-    )
-    fig_max = render_radar(
-        labels_max, pcts_max, title=f"Largest polygon · area {adj_a_max:,.0f}", figsize=(3.6, 3.6)
-    )
-    mo.vstack(
-        [
-            mo.md(
-                rf"""
-                **{adj_saul["name"]}, 2015/16 — extreme orderings of his real
-                percentiles.** Both polygons are valid radars of this
-                player. Both are eight percentiles connected at equal
-                angular steps. The one on the left reads as a weak fringe
-                player. The one on the right reads as a balanced
-                two-way midfielder. They are the same eight numbers.
-                """
-            ),
-            mo.hstack([mo.as_html(fig_min), mo.as_html(fig_max)], justify="center"),
-        ]
-    )
-    return
-
-
-@app.cell
-def _adjacency_toy(mo, polygon_area, render_radar):
-    toy_labels = ["A", "B", "C", "D"]
-    toy_alt = [90.0, 10.0, 90.0, 10.0]
-    toy_grp = [90.0, 90.0, 10.0, 10.0]
-    fig_alt = render_radar(
-        toy_labels, toy_alt, title=f"Alternating · area {polygon_area(toy_alt):.0f}"
-    )
-    fig_grp = render_radar(toy_labels, toy_grp, title=f"Grouped · area {polygon_area(toy_grp):.0f}")
-    mo.vstack(
-        [
-            mo.md(
-                r"""
-                The toy case makes the mechanism unambiguous. Two 90s and
-                two 10s, arranged two ways. The alternating pattern places
-                a 90 next to a 10 at every adjacency and the polygon
-                collapses toward a thin bowtie. The grouped pattern puts
-                the 90s next to each other and the polygon swells on one
-                side and shrinks on the other.
-                """
-            ),
-            mo.hstack([mo.as_html(fig_alt), mo.as_html(fig_grp)], justify="center"),
-        ]
-    )
-    return
-
-
-@app.cell(hide_code=True)
-def _adjacency_editorial(mo):
-    mo.md(r"""
-    There is an editorial consequence here that deserves naming. A
-    designer choosing an axis ordering is not picking a neutral
-    layout; they are picking a polygon area, because the area is a
-    permutation-dependent function of the numbers. In practice nobody
-    does this deliberately. But nobody is constrained against it
-    either. A radar is an *editable* summary of a player in a way
-    that bar charts, percentile strips, and shot maps are not.
-    """)
-    return
-
-
 @app.cell(hide_code=True)
 def _subsec_13(mo):
     mo.md(r"""
     ### The radial encoding exaggerates strengths and hides weaknesses
 
-    Even after fixing the angular ordering, the radar still has a
-    second problem: the radial axis encodes percentiles linearly, but
-    the reader's eye reads the *area* swept out by each spoke, which
-    grows as the square of the radius. A 90th-percentile spoke
-    contributes roughly four times the visual weight of a 45th, not
-    twice. A player's one strength therefore dominates the polygon;
-    their weaknesses collapse into a shrunken interior.
+    Ordering aside, the radar has a second problem.
+    The radial axis encodes percentile linearly. For example, a
+    p80 spoke is twice as long as a p40 spoke. The *polygon area*,
+    however, has a closed form for $n$ spokes at equal angular steps:
+
+    $$A = \tfrac{1}{2} \sin\!\left(\tfrac{2\pi}{n}\right) \sum_i r_i \, r_{i+1}.$$
+
+    Every term is a product of *adjacent* values, so each spoke's
+    contribution to the polygon is a triangle whose two sides are its
+    own length and its neighbour's. A spoke's visual weight is
+    therefore proportional to its own percentile **multiplied by**
+    its neighbour's, not to its percentile alone. A high spoke
+    flanked by other high spokes is amplified; a low spoke flanked
+    by other low spokes is suppressed beyond what its percentile
+    alone would suggest. The polygon a reader perceives is not the
+    percentile vector; it is a non-linear, ordering-coupled
+    rendering of it.
+
+    Iker Muniain, illustrated below, has a profile where the encoding's distortion is
+    visible across most of his metrics in both directions.
     """)
     return
 
 
 @app.cell
 def _radial_spoke_bars(
-    by_id,
     mo,
     np,
-    percentile_color,
+    players,
     plt,
     radar_labels,
     render_radar,
-    roster,
     spoke_area_contributions,
 ):
-    rad_saul = by_id[roster["saul"]]
-    rad_pcts = rad_saul["pcts_8"]
+    """Iker Muniain's spoke ordering puts his two real strengths (xG p82,
+    Prog. passes p81) non-adjacent on the radar, separated by mid-percentile
+    spokes. That makes the encoding's distortion easy to read: several
+    spokes are visibly amplified, several visibly suppressed."""
+    rad_player = next(p for p in players if p["name"] == "Iker Muniain Goñi")
+    rad_pcts = np.asarray(rad_player["pcts_8"], dtype=float)
     rad_contribs = spoke_area_contributions(rad_pcts)
-    rad_share = rad_contribs / rad_contribs.sum() * 100
+    rad_actual = rad_contribs / rad_contribs.sum() * 100
+    rad_linear = rad_pcts / rad_pcts.sum() * 100
     fig_r = render_radar(
-        radar_labels, rad_pcts, title=f"{rad_saul['name']} (default ordering)", figsize=(3.4, 3.4)
+        radar_labels,
+        rad_pcts,
+        title=f"{rad_player['name']} (default ordering)",
+        figsize=(3.4, 3.4),
     )
+    rad_dev = rad_actual - rad_linear
     fig_rad_b, ax_rad_b = plt.subplots(figsize=(3.4, 3.4), dpi=120, facecolor="white")
     rad_y = np.arange(len(radar_labels))[::-1]
-    ax_rad_b.barh(
-        rad_y,
-        rad_share,
-        color=[percentile_color(rad_p) for rad_p in rad_pcts],
-        edgecolor="#1E1E1E",
-        linewidth=0.4,
-        height=0.7,
-    )
-    for rad_yy, rad_sh, rad_raw_p in zip(rad_y, rad_share, rad_pcts, strict=True):
-        ax_rad_b.text(
-            rad_sh + 0.6,
-            rad_yy,
-            f"{rad_sh:.0f}%  (p{rad_raw_p:.0f})",
-            va="center",
-            fontsize=7.5,
-        )
+    rad_colors = ["#2A60A8" if rad_d >= 0 else "#C44B5F" for rad_d in rad_dev]
+    ax_rad_b.barh(rad_y, rad_dev, height=0.55, color=rad_colors, edgecolor="#1E1E1E", linewidth=0.4)
+    ax_rad_b.axvline(0, color="#1E1E1E", linewidth=0.6)
+    for rad_yy, rad_d in zip(rad_y, rad_dev, strict=True):
+        rad_txt = f" {rad_d:+.1f} pp" if rad_d >= 0 else f"{rad_d:+.1f} pp "
+        rad_ha = "left" if rad_d >= 0 else "right"
+        ax_rad_b.text(rad_d, rad_yy, rad_txt, va="center", ha=rad_ha, fontsize=7, color="#1E1E1E")
+    rad_ytick_labels = [
+        f"{rad_lab}\np{round(rad_p)}" for rad_lab, rad_p in zip(radar_labels, rad_pcts, strict=True)
+    ]
     ax_rad_b.set_yticks(rad_y)
-    ax_rad_b.set_yticklabels(radar_labels, fontsize=8)
-    ax_rad_b.set_xlabel("Share of polygon area", fontsize=8)
-    ax_rad_b.set_xlim(0, max(rad_share) * 1.5)
+    ax_rad_b.set_yticklabels(rad_ytick_labels, fontsize=7.5)
+    ax_rad_b.set_xlabel("Polygon area share − representative share (pp)", fontsize=8)
+    rad_pad = max(abs(rad_dev).max(), 1.0) * 1.5
+    ax_rad_b.set_xlim(-rad_pad, rad_pad)
     ax_rad_b.tick_params(axis="x", labelsize=7)
-    for rad_sp in ("top", "right"):
+    ax_rad_b.tick_params(axis="y", length=0)
+    for rad_sp in ("top", "right", "left"):
         ax_rad_b.spines[rad_sp].set_visible(False)
-    ax_rad_b.set_title("Share of polygon area, per spoke", fontsize=9.5, pad=6)
+    ax_rad_b.set_title(
+        "Distortion per spoke  (blue = amplified,  red = suppressed)",
+        fontsize=9.0,
+        pad=6,
+    )
     fig_rad_b.tight_layout()
     mo.hstack([mo.as_html(fig_r), mo.as_html(fig_rad_b)], justify="center")
     return
@@ -672,149 +488,13 @@ def _radial_spoke_bars(
 @app.cell(hide_code=True)
 def _radial_caption(mo):
     mo.md(r"""
-    The bars on the right show each spoke's share of the polygon's
-    total area, for this player in this ordering. The split is not
-    uniform. The top two or three spokes account for most of the
-    polygon the reader perceives. A player with five average metrics
-    and two strong ones reads as a player with two strong metrics and
-    nothing else. This is not a bug a reader can consciously correct
-    for; it is baked into the area encoding.
-    """)
-    return
-
-
-@app.cell(hide_code=True)
-def _rorschach_prose(mo):
-    mo.md(r"""
-    One more way to show this. Here is the same radar with every
-    label removed. Nothing on the chart tells you what any of the
-    spokes means.
-    """)
-    return
-
-
-@app.cell
-def _rorschach(by_id, mo, radar_labels, render_radar, roster):
-    ror_saul = by_id[roster["saul"]]
-    fig_ror = render_radar(radar_labels, ror_saul["pcts_8"], figsize=(3.4, 3.4), show_labels=False)
-    mo.as_html(fig_ror)
-    return
-
-
-@app.cell(hide_code=True)
-def _rorschach_caption(mo):
-    mo.md(r"""
-    You can still read it. You can see that it is pointy in one
-    direction and flat in another, and you will, probably against
-    your will, assign meaning to the pointiness. This is what the
-    reader is actually looking at when they look at a labelled
-    radar: the shape is the foreground, the labels are a caption.
-    Shuffle the labels, relabel the spokes, or strip the labels off
-    entirely — the shape persists, and the reader's shape-based
-    inference persists with it.
-    """)
-    return
-
-
-@app.cell(hide_code=True)
-def _subsec_14_cyclicity(mo):
-    mo.md(r"""
-    ### The closed polygon implies a relationship that does not exist
-
-    A filled radar closes the last spoke back to the first. That closing
-    segment connects two metrics that have no more relationship to each
-    other than any other pair — "tackles" and "shots on target" are not
-    neighbours in any real taxonomy — yet the polygon draws them as
-    adjacent vertices. The reader sees a continuous boundary and infers
-    continuity where there is none. Naomi Robbins makes the same point
-    about Likert scales on radars: the closure *"implies that the scale
-    is circular — that the Agree and Strongly Disagree categories are
-    close to each other"*, which is false. In football the same illusion
-    applies to every pair of metrics that happen to bookend the designer's
-    chosen ordering.
-    """)
-    return
-
-
-@app.cell
-def _cyclicity_fig(by_id, mo, np, plt, radar_labels, roster):
-    cycl_saul = by_id[roster["saul"]]
-    cycl_pcts = np.asarray(cycl_saul["pcts_8"], dtype=float)
-    cycl_n = len(radar_labels)
-    cycl_angles = np.linspace(0, 2 * np.pi, cycl_n, endpoint=False)
-
-    cycl_fig = plt.figure(figsize=(7.8, 3.8), dpi=120, facecolor="white")
-
-    # Left: radar with closing segment highlighted
-    cycl_ax_l = cycl_fig.add_subplot(1, 2, 1, projection="polar")
-    cycl_ax_l.set_theta_offset(np.pi / 2)
-    cycl_ax_l.set_theta_direction(-1)
-    cycl_ca = np.append(cycl_angles, cycl_angles[0])
-    cycl_cv = np.append(cycl_pcts, cycl_pcts[0])
-    cycl_ax_l.plot(cycl_ca, cycl_cv, color="#C8C8C8", linewidth=1.0)
-    cycl_ax_l.fill(cycl_ca, cycl_cv, color="#E8E8E8", alpha=0.55)
-    # Highlight the closing segment (last spoke back to first)
-    cycl_ax_l.plot(
-        [cycl_angles[-1], cycl_angles[0]],
-        [cycl_pcts[-1], cycl_pcts[0]],
-        color="#C0392B",
-        linewidth=2.5,
-        solid_capstyle="round",
-        zorder=4,
-    )
-    cycl_ax_l.scatter(
-        [cycl_angles[-1], cycl_angles[0]],
-        [cycl_pcts[-1], cycl_pcts[0]],
-        s=55,
-        color="#C0392B",
-        zorder=5,
-    )
-    # Label first and last
-    cycl_labels_styled = [""] * cycl_n
-    cycl_labels_styled[0] = radar_labels[0]
-    cycl_labels_styled[-1] = radar_labels[-1]
-    cycl_ax_l.set_xticks(cycl_angles)
-    cycl_ax_l.set_xticklabels(cycl_labels_styled, fontsize=9, color="#1B3E6F")
-    cycl_ax_l.set_ylim(0, 100)
-    cycl_ax_l.set_yticklabels([])
-    cycl_ax_l.grid(color="#E8E8E8", linewidth=0.4)
-    cycl_ax_l.spines["polar"].set_color("#D0D0D0")
-    cycl_ax_l.set_title("The closing segment is not data", fontsize=10, pad=10)
-
-    # Right: bar chart showing same metrics — first and last are just rows
-    cycl_ax_r = cycl_fig.add_subplot(1, 2, 2)
-    cycl_y = np.arange(len(radar_labels))[::-1]
-    cycl_ax_r.barh(
-        cycl_y,
-        cycl_pcts,
-        color=["#C0392B" if i in (0, cycl_n - 1) else "#888888" for i in range(cycl_n)],
-        edgecolor="#1E1E1E",
-        linewidth=0.4,
-        height=0.5,
-    )
-    for cycl_yy, cycl_pp, _cycl_i in zip(cycl_y, cycl_pcts, range(cycl_n), strict=True):
-        cycl_ax_r.text(cycl_pp + 2, cycl_yy, f"{cycl_pp:.0f}", va="center", fontsize=9)
-    cycl_ax_r.set_yticks(cycl_y)
-    cycl_ax_r.set_yticklabels(radar_labels, fontsize=9)
-    cycl_ax_r.set_xlim(0, 108)
-    cycl_ax_r.set_xticks([0, 25, 50, 75, 100])
-    cycl_ax_r.set_xlabel("Percentile vs position", fontsize=8)
-    for cycl_sp in ("top", "right"):
-        cycl_ax_r.spines[cycl_sp].set_visible(False)
-    cycl_ax_r.set_title("First and last are just two rows", fontsize=10, pad=10)
-
-    cycl_fig.tight_layout()
-    mo.as_html(cycl_fig)
-    return
-
-
-@app.cell(hide_code=True)
-def _cyclicity_caption(mo):
-    mo.md(r"""
-    Left: the red segment connecting the last spoke to the first is a
-    drawing instruction, not a relationship in the data. Right: on a bar
-    chart the first and last metrics have the same spatial relationship
-    as any other pair of rows — no false continuity, no closure artifact.
+    Muniain's two real strengths — xG (p82) and Prog. passes (p81) —
+    are nearly identical in percentile but drawn worlds apart by the
+    polygon: Progressive passes is rendered faithfully, while xG is suppressed
+    by 11.6 pp and ends up smaller than xA (p35) or Key passes
+    (p55) purely because of who its neighbours happen to be. The
+    polygon's would imply a creative passer rather than
+    goal-involvement winger.
     """)
     return
 
@@ -824,17 +504,13 @@ def _subsec_15(mo):
     mo.md(r"""
     ### Non-adjacent comparisons are geometrically punishing
 
-    The radar's third structural defect shows up even on a single
-    player's chart: comparing any two metrics that don't sit next to
-    each other is harder than it has any right to be. Cleveland and
-    McGill's 1984 ranking of perceptual tasks puts *position along a
-    common scale* at the top and *position along identical but
-    non-aligned scales* one rung below it. Each spoke of a radar is a
-    non-aligned scale rotated by a different angle, so every cross-spoke
-    comparison costs the reader a mental rotation onto a shared frame —
-    "a conscious arc of rotation," in Scott Logic's phrase. Hou et al.
-    (2022) measured the cost: significantly slower comparison times for
-    non-adjacent attributes in star glyphs.
+    Each spoke of a radar is its own axis, oriented at its own
+    angle. To compare any two variables, the reader has to mentally
+    rotate one onto the other before judging which value is larger;
+    the further apart the two spokes sit, the larger that rotation
+    and the costlier the comparison. Various studies (*e.g.* Hou et al. 2022)
+    have found  significantly slower comparison
+    times for non-adjacent attributes.
     """)
     return
 
@@ -884,7 +560,6 @@ def _nonadj_fig(by_id, mo, np, percentile_color, plt, radar_labels, roster):
     nonadj_ax_l.grid(color="#E8E8E8", linewidth=0.4)
     nonadj_ax_l.spines["polar"].set_color("#D0D0D0")
     nonadj_ax_l.spines["polar"].set_linewidth(0.4)
-    nonadj_ax_l.set_title("Same two metrics on a radar", fontsize=10, pad=10)
 
     nonadj_ax_r = nonadj_fig.add_subplot(1, 2, 2)
     nonadj_y = np.arange(len(nonadj_focal))[::-1]
@@ -908,7 +583,6 @@ def _nonadj_fig(by_id, mo, np, percentile_color, plt, radar_labels, roster):
     nonadj_ax_r.tick_params(axis="x", labelsize=7)
     for nonadj_sp in ("top", "right"):
         nonadj_ax_r.spines[nonadj_sp].set_visible(False)
-    nonadj_ax_r.set_title("Same two metrics on a common axis", fontsize=10, pad=10)
 
     nonadj_fig.tight_layout()
     mo.as_html(nonadj_fig)
@@ -918,15 +592,8 @@ def _nonadj_fig(by_id, mo, np, percentile_color, plt, radar_labels, roster):
 @app.cell(hide_code=True)
 def _nonadj_caption(mo):
     mo.md(r"""
-    Same player, same two percentiles, two encodings. On the right the
-    question "is xG higher or lower than progressive passes?" is read
-    straight off the axis — one shared scale, one direction, two bar
-    endpoints. On the left the same question requires the reader to
-    mentally rotate one spoke onto the other before any comparison can
-    happen. The penalty scales with angular separation, so non-adjacent
-    comparisons on a radar are hardest exactly where a reader most
-    wants the answer: across the chart, between metrics the designer
-    chose not to put next to each other.
+    Same two metrics, two encodings. On
+    the radar plot, comparing two similar but non-adjacent values is tricky, while the difference leaps off the page on a simple bar chart.
     """)
     return
 
@@ -934,49 +601,123 @@ def _nonadj_caption(mo):
 @app.cell(hide_code=True)
 def _steelman(mo):
     mo.md(r"""
-    ### Where radars earn their keep, to be fair
+    ### Radar Plots Done right
 
-    Even granting all of that — the arbitrary ordering, the area
-    distortion, the non-adjacent comparison penalty — radars are not
-    useless, and before I replace them I should name what works. Radars
-    do make sense when there is some compelling logic for the radial
-    arrangement of values — usually *temporal* (hours of the day,
-    months of the year), *spatial* (compass directions, shot angles),
-    or, occasionally, *intuitive groupings* whose adjacency carries
-    real meaning. In those cases the polygon's shape is reading off
-    a true structure in the data: the line from 3 o'clock to 4
-    o'clock means something because 3 and 4 are actually next to each
-    other. None of that is true of *xG, tackles, pass completion,
-    aerials won*. The metrics are independent quantitative dimensions
-    with no natural ordering; the radial arrangement is a designer's
-    choice, not a property of the data.
+    The argument I am making is against a specific use of polar
+    coordinates: a closed polygon over independent percentile metrics
+    that have no natural angular structure. It is not against polar
+    coordinates in general. A wind rose, a clock-face plot of
+    incidents by hour, a shot map by attack angle: these *are*
+    polar by nature. In each case, the radial axis encodes a real direction or
+    time, adjacency on the circle is genuine adjacency in the
+    underlying quantity, and the closed shape reads as a real
+    distribution rather than as a designer-imposed silhouette. None
+    of the structural problems seen with football radar applies, because the
+    structure that the polygon implies is actually there.
 
-    The other things radars have going for them are presentational.
-    They are *compact* — a whole multi-metric profile in a small
-    square, which is why they survive on analytics Twitter where real
-    estate is tight. They are *recognisable* — a reader who has
-    trained on radars associates the polygon shape with "player
-    profile," and a distinctive polygon is memorable even if the
-    distinction is partly artifact. And at the extremes radars are
-    legible — a player at the 95th percentile on everything draws an
-    unmistakably full polygon; a player at the 5th percentile draws a
-    dot. The canonical defence is StatsBomb's
-    *[Understand Football Radars (For Mugs and
-    Muggles)](https://blogarchive.statsbomb.com/articles/soccer/understand-football-radars-for-mugs-and-muggles/)*,
-     which argues the format is fine if you read it carefully. The
-    problems I just demonstrated live in the middle 80% of cases,
-    which is where most players actually are, and most of what a
-    reader takes from a radar is the shape regardless of how
-    carefully they meant to read.
+    Rugby's [directional tackle
+    visualisation](https://www.rpubs.com/starting7s/tackle_viz) is
+    a good sport-adjacent example. The ball carrier's line of
+    running is fixed at 12 o'clock; tackle attempts are plotted by
+    clock position around the circle, with radial distance encoding
+    frequency. Here, the polygon's
+    shape is a genuine distribution, and helps identify a defender's blind-side
+    weakness or a team's tendency to concede from one flank.
+    """)
+    return
 
-    Knutson's own later writing contains a striking concession. When
-    introducing center-back radars, he wrote: *"These were developed
-    later, and to be perfectly honest, they are less valid overall than
-    the other positional templates."* The format's creator is
-    acknowledging that the radar works better for some positions than
-    others — which is another way of saying the polygon shape is a poor
-    summary of player identity when the metric set or reference
-    population does not produce a visually legible star.
+
+@app.cell
+def _rugby_tackle_fig(mo, np, plt):
+    """Synthetic illustration of a rugby directional tackle plot.
+
+    Right-shoulder-dominant defender: more attempts on the dominant
+    side, sharply higher miss rates on the non-dominant side and
+    behind. The angular axis is a real physical direction (clock
+    position relative to the ball carrier's line of running), so
+    permuting wedges would be meaningless.
+    """
+    rug_clock_labels = ["12", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"]
+    rug_attempts = np.array([16, 18, 22, 19, 12, 6, 5, 7, 11, 14, 13, 15], dtype=float)
+    rug_missed = np.array([1, 1, 2, 2, 4, 3, 3, 4, 5, 6, 4, 3], dtype=float)
+    rug_made = rug_attempts - rug_missed
+    rug_angles = 2 * np.pi * np.arange(12) / 12
+    rug_width = 2 * np.pi / 12 * 0.92
+
+    fig_rug = plt.figure(figsize=(4.6, 4.6), dpi=120, facecolor="white")
+    ax_rug = fig_rug.add_subplot(111, projection="polar")
+    ax_rug.set_theta_offset(np.pi / 2)
+    ax_rug.set_theta_direction(-1)
+    ax_rug.bar(
+        rug_angles,
+        rug_made,
+        width=rug_width,
+        color="#2A60A8",
+        edgecolor="white",
+        linewidth=0.6,
+        label="Made",
+    )
+    ax_rug.bar(
+        rug_angles,
+        rug_missed,
+        bottom=rug_made,
+        width=rug_width,
+        color="#C44B5F",
+        edgecolor="white",
+        linewidth=0.6,
+        label="Missed",
+    )
+    ax_rug.set_xticks(rug_angles)
+    ax_rug.set_xticklabels(rug_clock_labels, fontsize=9)
+    ax_rug.set_yticks([])
+    ax_rug.spines["polar"].set_color("#D0D0D0")
+    ax_rug.spines["polar"].set_linewidth(0.6)
+    ax_rug.grid(color="#E8E8E8", linewidth=0.4)
+    ax_rug.set_title(
+        "Tackles by approach direction\n(12 = ball carrier's line of running)",
+        fontsize=10,
+        pad=12,
+    )
+    ax_rug.legend(
+        loc="lower center",
+        bbox_to_anchor=(0.5, -0.12),
+        ncol=2,
+        fontsize=8,
+        frameon=False,
+    )
+    fig_rug.tight_layout()
+    mo.as_html(fig_rug)
+    return
+
+
+@app.cell(hide_code=True)
+def _rugby_caption(mo):
+    mo.md(r"""
+    Synthetic right-shoulder-dominant defender. Most attempts come
+    from the front (12 to 3 o'clock); miss rate climbs sharply on
+    the left-shoulder side (8–10) and behind (5–7). The asymmetry
+    *is* the tackling profile — re-ordering the wedges would be
+    meaningless because their angles are anchored to the field, not
+    to the analyst.
+    """)
+    return
+
+
+@app.cell(hide_code=True)
+def _steelman_close(mo):
+    mo.md(r"""
+    The football player radar takes that same visual grammar and
+    applies it to a
+    list of independent dimensions with no natural ordering and no
+    angular interpretation. That is the use case this post is
+    arguing against, and even the format's own designer has
+    conceded the limits. Introducing centre-back radars, Ted
+    Knutson wrote: *"These were developed later, and to be
+    perfectly honest, they are less valid overall than the other
+    positional templates."* The radar works better for some metric
+    sets than others, which is another way of saying the polygon is
+    a poor summary of player identity when the metric set isn't
+    chosen to produce a visually legible star.
     """)
     return
 
@@ -1030,9 +771,8 @@ def _savant_strip(by_id, mo, np, percentile_color, plt, radar_labels, roster):
                 easier to compare when they are laid out linearly along a single
                 vertical or horizontal axis.* Length on a shared baseline is the
                 most accurate quantitative encoding humans have; angle, area, and
-                radial position — the three encodings a radar relies on — sit
-                near the bottom of the same ranking. The fix follows directly
-                from the diagnosis.
+                radial position sit near the bottom of the same ranking. 
+                The fix follows directly from the diagnosis.
 
                 The dominant alternative in baseball analytics is the
                 **percentile bar strip**, popularised by Baseball Savant. Each
@@ -1051,23 +791,19 @@ def _savant_strip(by_id, mo, np, percentile_color, plt, radar_labels, roster):
 def _three_tests_on_bars(mo):
     mo.md(r"""
     Run the radar's pathologies back through the bar strip and watch
-    them fizzle. Permuting rows changes nothing perceptually
-    consequential — each row's encoding is `(label, length)` and the
-    perceived magnitude of one metric is independent of what sits above
-    or below it, so the area-spread artifact that plagued the radar
-    collapses to exactly zero. There is no polygon and therefore no
-    area term that depends on which values are next to which, so
-    adjacency stops mattering. The encoding is linear: a 90th-percentile
-    bar is exactly twice as long as a 45th-percentile bar, not four
-    times as visually weighty, with the colour gradient decorative and
-    the quantitative information living in bar length. And every metric
-    sits on the same shared percentile axis, so comparing the first row
-    to the last is the same task as comparing two adjacent rows — read
-    off the value, subtract. No mental rotation, no angular penalty.
+    them fizzle: Permuting rows changes nothing. Each row's encoding
+    is `(label, length)` and the perceived magnitude is independent of
+    what sits above or below it. There is no polygon and therefore no
+    area term that depends on adjacency. The encoding is linear: a 90th-
+    percentile bar is exactly twice as long as a 45th, not four times as
+    visually weighty. And every metric sits on the same shared axis, so
+    comparing the first row to the last is the same task as comparing
+    two adjacent rows. No mental rotation,
+    no angular penalty.
 
     The bar strip isn't fancy. That's the feature. Its 2D space means
-    something specific — one axis is metric identity, the other is
-    percentile — and the reader cannot be visually misled by design
+    something specific: one axis is metric identity, the other is
+    percentile. The reader cannot be visually misled by design
     choices the designer didn't mean to make.
     """)
     return
@@ -1094,8 +830,7 @@ def _survey_prose(mo):
       reader reads them as the physical quantities they represent.
     - **FBref scouting reports** (football) — tables of percentiles with
       a diverging colour background, grouped by category. Unglamorous,
-      but reorder-, adjacency-, and encoding-invariant. No polygon, no
-      artifact.
+      but reorder-, adjacency-, and encoding-invariant, with no artifacts.
 
     The principle falls out of the table: **if you use a 2D space, the
     axes must mean something real.** Field coordinates work.
@@ -1114,10 +849,9 @@ def _act3_header(mo):
     The survey above is not a buffet of options. It is a filter. The
     question is not "what else could we use?" but "what satisfies the
     structural requirements that radars fail?" Any replacement must
-    preserve what radars genuinely do well — compactness, fast
-    strength/weakness reading — while eliminating the geometric
-    artifacts: area distortion, axis-order dependence, closure, and
-    the non-adjacent comparison penalty.
+    preserve the compactness of the radar plot while eliminating the geometric
+    artifacts: area distortion, axis-order dependence, and the
+    non-adjacent comparison penalty.
 
     The card below is an attempt to do exactly that. It borrows from
     Baseball Savant's percentile strip (linear encoding, no polygon),
@@ -1132,30 +866,6 @@ def _act3_header(mo):
     The design requirement that drove every choice is simple: the
     card must pass every structural critique the radar fails.
     """)
-    return
-
-
-@app.cell
-def _groups_display(group_order, groups, metric_label_map, mo):
-    g_lines = []
-    for g_name in group_order:
-        if g_name not in groups:
-            continue
-        g_labels = [metric_label_map.get(m, m) for m in groups[g_name]]
-        g_lines.append(f"**{g_name.capitalize()}.** {', '.join(g_labels)}.")
-    g_body = "\n\n".join(g_lines)
-    g_md = (
-        "### Reduce before you display\n\n"
-        "Twenty-three per-90 metrics collapse into five dimensions after a "
-        "Bayesian confirmatory factor analysis on a league-season. The "
-        "groupings below aren't imposed — they fell out of the model. This "
-        "is the first line of defence against the angular-ordering critique: the "
-        "angular ordering of a radar is arbitrary because the metrics have "
-        "no natural order; if you group them into factor-validated "
-        "dimensions, the dimensions *do* have a natural interpretation, and "
-        "the order within each dimension stops carrying the load.\n\n" + g_body
-    )
-    mo.md(g_md)
     return
 
 
@@ -1398,7 +1108,7 @@ def _panel_a_renderer(plt):
         ax_hero.text(
             0.260,
             0.5,
-            "fpV / 90",
+            "fpV/90",
             transform=ax_hero.transAxes,
             fontsize=10,
             color="#6C6C6C",
@@ -1502,6 +1212,60 @@ def _panel_a_renderer(plt):
     return (render_panel_a_inline,)
 
 
+@app.cell(hide_code=True)
+def _panel_a_header(mo):
+    mo.md(r"""
+    ### Panel A — composite with additive decomposition
+
+    fpV/90 is a custom composite built from the five factor groups
+    in Panel B, with each group's contribution broken out as an
+    additive bar. It is not VAEP or goals added, which require
+    event-level data not available in the StatsBomb Open Data set,
+    but a position-adjusted value index derived from the same per-90
+    metrics that feed the ridges. The reader sees the headline number
+    and, immediately, which parts of the player's game produced it.
+    This is the bar-chart discipline from the survey above applied to
+    a composite metric: no area, no adjacency, linear encoding.
+    """)
+    return
+
+
+@app.cell
+def _panel_a_messi(by_id, mo, render_panel_a_inline, roster, season_label):
+    pam_messi = by_id[roster["messi"]]
+    fig_pam = render_panel_a_inline(pam_messi, season_label)
+    mo.as_html(fig_pam)
+    return
+
+
+@app.cell(hide_code=True)
+def _panel_b_header(group_order, groups, metric_label_map, mo):
+    g_lines = []
+    for g_name in group_order:
+        if g_name not in groups:
+            continue
+        g_labels = [metric_label_map.get(m, m) for m in groups[g_name]]
+        g_lines.append(f"**{g_name.capitalize()}.** {', '.join(g_labels)}.")
+    g_body = "\n\n".join(g_lines)
+    md_parts = [
+        "### Panel B — grouped percentile ridges",
+        "Panel B replaces the polygon with a row for each metric, grouped "
+        "into empirically derived dimensions. The grey shape is the peer "
+        "distribution; the coloured dot is the focal player's value. Groups "
+        "are labelled and each group's mean percentile sits on the right of "
+        "the header.",
+        "The grouping itself is a first-line defence against the ordering "
+        "critique. Twenty-three per-90 metrics collapse into five dimensions "
+        "after a Bayesian confirmatory factor analysis on a league-season. "
+        "The dimensions aren't imposed so the "
+        "order within each group stops carrying interpretive load:",
+        g_body,
+        "Here is Messi, 2015/16:",
+    ]
+    mo.md("\n\n".join(md_parts))
+    return
+
+
 @app.cell
 def _panel_b_messi(
     by_id,
@@ -1515,62 +1279,29 @@ def _panel_b_messi(
 ):
     pbm_messi = by_id[roster["messi"]]
     fig_pbm = render_panel_b_inline(
-        pbm_messi, groups, group_order, metric_label_map, position_cohorts, lower_better=set()
+        pbm_messi,
+        groups,
+        group_order,
+        metric_label_map,
+        position_cohorts,
+        lower_better=set(),
     )
-    mo.md(
-        rf"""
-        ### Panel B — grouped percentile ridges
-
-        Panel B is the replacement for the polygon. Each row is a metric.
-        The grey shape behind each row is the peer distribution — every
-        outfield player at that position — with the focal player's value
-        planted on the density as a coloured dot. Groups are labelled
-        and each group's mean percentile sits on the right of the group
-        header. Here is Messi, 2015/16:
-
-        {mo.as_html(fig_pbm)}
-        """
-    )
+    mo.as_html(fig_pbm)
     return
 
 
 @app.cell(hide_code=True)
 def _panel_b_three_tests(mo):
     mo.md(r"""
-    Panel B inherits the bar strip's invariance — no polygon, no
+    Panel B inherits the bar strip's invariance: no polygon, no
     adjacency, linear encoding, every comparison reducible to vertical
-    eye movement on a shared axis — and adds something the strip does
+    eye movement on a shared axis. It also adds something the strip does
     not have: each row is a *distribution*, not a single bar. The
     width and shape of the ridge encode whether a 90th-percentile gap
     is a genuinely extreme value (long-tailed distribution) or a
     nominal one (tight distribution with a small absolute gap). A
     radar compresses that information out by encoding only the rank.
     """)
-    return
-
-
-@app.cell
-def _panel_a_messi(by_id, mo, render_panel_a_inline, roster, season_label):
-    pam_messi = by_id[roster["messi"]]
-    fig_pam = render_panel_a_inline(pam_messi, season_label)
-    mo.md(
-        rf"""
-        ### Panel A — composite with additive decomposition
-
-        fpV/90 is a custom composite built from the five factor groups
-        in Panel B, with each group's contribution broken out as an
-        additive bar. It is not VAEP or goals added — those require
-        event-level data not available in the StatsBomb Open Data set —
-        but a position-adjusted value index derived from the same
-        per-90 metrics that feed the ridges. The reader sees the
-        headline number and, immediately, which parts of the player's
-        game produced it. This is the bar-chart discipline from the
-        survey above applied to a composite metric: no area, no
-        adjacency, linear encoding.
-
-        {mo.as_html(fig_pam)}
-        """
-    )
     return
 
 
@@ -1581,7 +1312,11 @@ def _picker_prose(mo):
 
     Pick any player from the dropdown. The two panels re-render on
     selection. Default filter is 900+ minutes played — the outfield
-    regulars.
+    regulars. Comparisons that are awkward on a radar tend to be
+    where the card lands hardest: a centre-back against a forward, a
+    deep-lying playmaker against a goal-poacher, or two players at
+    similar fpV/90 whose composites come from very different
+    decompositions.
     """)
     return
 
@@ -1643,7 +1378,7 @@ def _picker_panel_b(
 def _coda(mo):
     mo.md(r"""
     The radar's appeal was always that it looked like it answered the
-    scout's question — *what kind of player is this?* — at a glance.
+    scout's question "what kind of player is this?"\" at a glance.
     The card answers it for real. A reader can sweep down the rows,
     see where the dot sits in each peer density, and walk away with a
     profile rather than a silhouette. The shape they remember is the
@@ -1655,32 +1390,29 @@ def _coda(mo):
     is meaningless, that the closure is decorative, that adjacency is
     an arbitrary choice the designer made. The people who read radars
     fluently are the ones who have spent years staring at them and
-    have internalised which distortions to ignore. For everyone else
-    — newcomers to football analytics, analysts coming over from
-    baseball or basketball, decision-makers without a viz background
-    — the radar is a barrier dressed up as a summary. The card uses
+    have internalised which distortions to ignore. For everyone else,
+    including newcomers to football analytics, analysts coming over from
+    baseball or basketball, decision-makers without a viz background,
+    the radar is a barrier dressed up as a summary. The card uses
     primitives a reader already trusts: a position on a number line, a
     dot inside a distribution, a coloured bar that adds up to a total.
     Nothing about reading it requires prior immersion in the genre.
 
-    None of this means the card is *the* answer. It is *an* answer —
+    None of this means the card is the only answer. It is just
     my take, assembled from ideas other people landed on first.
     Baseball Savant's percentile strip taught me that a row of dots
     against peer ranges is enough; Dean Oliver's Four Factors taught
     me that aggressive dimension reduction beats spoke-counting; the
     StatsBomb radars themselves taught me, by counter-example, exactly
     which structural choices to avoid. Someone else, faced with the
-    same critique, would build something different — small multiples
+    same critique, would build something different, such as small multiples
     of shot maps, slope graphs of season-over-season change, a
     text-first dossier with sparklines, a bump chart of league rank.
     The point of this post is the diagnosis, not the prescription. If
     you take away nothing else, take away that the radar fails on
     perceptual fundamentals, and that anything you replace it with
-    should respect those fundamentals — whatever shape it ends up
+    should respect those fundamentals, whatever shape it ends up
     taking.
-
-    The code is at
-    [`github.com/fonnesbeck/radar-plots-must-die`](https://github.com/fonnesbeck/radar-plots-must-die).
     """)
     return
 
