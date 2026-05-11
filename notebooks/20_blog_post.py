@@ -20,9 +20,9 @@ __generated_with = "0.23.1"
 app = marimo.App(width="medium")
 
 
-@app.cell
-def _imports():
-    import json as _json_mod
+app._unparsable_cell(
+    r"""
+        import json as _json_mod
     import urllib.request as _urllib_request
 
     import marimo as mo
@@ -31,7 +31,9 @@ def _imports():
 
     json = _json_mod
     urllib_request = _urllib_request
-    return json, mo, np, plt, urllib_request
+    """,
+    name="_imports"
+)
 
 
 @app.cell
@@ -62,8 +64,11 @@ def _load_data(json, mo, urllib_request):
     season_label = blog_data["season_label"]
 
     by_id = {p["player_id"]: p for p in players}
+
+    factor_loadings = blog_data["factor_loadings"]
     return (
         by_id,
+        factor_loadings,
         group_order,
         groups,
         metric_label_map,
@@ -233,10 +238,10 @@ def _act1_header(mo):
     anything real about the player. They are artifacts of how the chart
     is constructed.
 
-    Here is what one looks like in the wild. It includes eight per-90 metrics for
+    Here is what one looks like in the wild. It includes eight standard metrics for
     Saúl Ñíguez at Atlético Madrid in 2015/16, drawn in the
     [StatsBomb](https://blogarchive.statsbomb.com/articles/soccer/understand-football-radars-for-mugs-and-muggles/)
-    template that most readers will recognize.
+    template that some readers will recognize.
     """)
     return
 
@@ -327,8 +332,8 @@ def _typical_radar(by_id, mo, np, plt, radar_labels, roster, season_label):
 @app.cell(hide_code=True)
 def _typical_radar_caption(mo):
     mo.md(r"""
-    Each spoke is a per-90 minute metric; each metric's value is encoded as
-    distance from the center on a percentile scale; the polygon is filled
+    Each spoke is a per-90 minute metric whose value is encoded as
+    distance from the center on a **percentile scale**; the polygon is filled
     to give the reader a memorable silhouette. Raw per-90 values are
     printed alongside the metric labels so the reader can reference it
     against the rank.
@@ -415,14 +420,15 @@ def _subsec_13(mo):
     contribution to the polygon is a triangle whose two sides are its
     own length and its neighbour's. A spoke's visual weight is
     therefore proportional to its own percentile **multiplied by**
-    its neighbour's, not to its percentile alone. A high spoke
+    its neighbour's, not to its percentile alone (even though, again, it
+    is not necessarily related to its neighbor). A high spoke
     flanked by other high spokes is amplified; a low spoke flanked
     by other low spokes is suppressed beyond what its percentile
     alone would suggest. The polygon a reader perceives is not the
     percentile vector; it is a non-linear, ordering-coupled
     rendering of it.
 
-    Iker Muniain, illustrated below, has a profile where the encoding's distortion is
+    Noted Athletic Blibao winger Iker Muniain, illustrated below, has a profile where the encoding's distortion is
     visible across most of his metrics in both directions.
     """)
     return
@@ -502,7 +508,7 @@ def _radial_caption(mo):
 @app.cell(hide_code=True)
 def _subsec_15(mo):
     mo.md(r"""
-    ### Non-adjacent comparisons are geometrically punishing
+    ### Non-adjacent comparisons are mentally punishing
 
     Each spoke of a radar is its own axis, oriented at its own
     angle. To compare any two variables, the reader has to mentally
@@ -601,13 +607,13 @@ def _nonadj_caption(mo):
 @app.cell(hide_code=True)
 def _steelman(mo):
     mo.md(r"""
-    ### Radar Plots Done right
+    ### Radar plots done right
 
-    The argument I am making is against a specific use of polar
+    To be clear and fair, the argument I am making is against a specific use of polar
     coordinates: a closed polygon over independent percentile metrics
     that have no natural angular structure. It is not against polar
     coordinates in general. A wind rose, a clock-face plot of
-    incidents by hour, a shot map by attack angle: these *are*
+    events by hour, a shot map by attack angle: these *are*
     polar by nature. In each case, the radial axis encodes a real direction or
     time, adjacency on the circle is genuine adjacency in the
     underlying quantity, and the closed shape reads as a real
@@ -617,7 +623,7 @@ def _steelman(mo):
 
     Rugby's [directional tackle
     visualisation](https://www.rpubs.com/starting7s/tackle_viz) is
-    a good sport-adjacent example. The ball carrier's line of
+    a good sports example. The ball carrier's line of
     running is fixed at 12 o'clock; tackle attempts are plotted by
     clock position around the circle, with radial distance encoding
     frequency. Here, the polygon's
@@ -693,31 +699,15 @@ def _rugby_tackle_fig(mo, np, plt):
 @app.cell(hide_code=True)
 def _rugby_caption(mo):
     mo.md(r"""
-    Synthetic right-shoulder-dominant defender. Most attempts come
+    The above shows a synthetic right-shoulder-dominant defender. Most attempts come
     from the front (12 to 3 o'clock); miss rate climbs sharply on
     the left-shoulder side (8–10) and behind (5–7). The asymmetry
-    *is* the tackling profile — re-ordering the wedges would be
-    meaningless because their angles are anchored to the field, not
-    to the analyst.
-    """)
-    return
+    suggests the tackling profile.
 
-
-@app.cell(hide_code=True)
-def _steelman_close(mo):
-    mo.md(r"""
-    The football player radar takes that same visual grammar and
+    In contrast, the football player radar takes that same visual grammar and
     applies it to a
     list of independent dimensions with no natural ordering and no
-    angular interpretation. That is the use case this post is
-    arguing against, and even the format's own designer has
-    conceded the limits. Introducing centre-back radars, Ted
-    Knutson wrote: *"These were developed later, and to be
-    perfectly honest, they are less valid overall than the other
-    positional templates."* The radar works better for some metric
-    sets than others, which is another way of saying the polygon is
-    a poor summary of player identity when the metric set isn't
-    chosen to produce a visually legible star.
+    angular interpretation.
     """)
     return
 
@@ -725,12 +715,12 @@ def _steelman_close(mo):
 @app.cell(hide_code=True)
 def _act2_header(mo):
     mo.md(r"""
-    ## What the visualisations that work have in common
+    ## Toward an appropriate visualization
 
-    The useful exercise isn't to compile a tour of alternatives — it's
+    The goal here isn't to compile a tour of alternatives, it's
     to apply the structural critiques to each candidate and see which
     pass. If a display resists arbitrary ordering, area distortion, and
-    the non-adjacent comparison penalty, the 2D space it occupies means
+    the non-adjacent comparison penalty, the 2D space it occupies on the page means
     something.
     """)
     return
@@ -760,14 +750,16 @@ def _savant_strip(by_id, mo, np, percentile_color, plt, radar_labels, roster):
     ax_sv.tick_params(axis="x", labelsize=7)
     for sv_sp in ("top", "right"):
         ax_sv.spines[sv_sp].set_visible(False)
-    ax_sv.set_title(f"Percentile strip — {sv_saul['name']}, 2015/16", fontsize=10, pad=8)
+    ax_sv.set_title(
+        f"Percentile strip — {sv_saul['name']}, 2015/16", fontsize=10, pad=8
+    )
     fig_sv.tight_layout()
     mo.vstack(
         [
             mo.md(
                 r"""
-                The visual-perception literature has been unambiguous about this
-                for forty years: *positions along a quantitative scale are much
+                The visual-perception literature has been unambiguous about this:
+                *positions along a quantitative scale are much
                 easier to compare when they are laid out linearly along a single
                 vertical or horizontal axis.* Length on a shared baseline is the
                 most accurate quantitative encoding humans have; angle, area, and
@@ -775,7 +767,7 @@ def _savant_strip(by_id, mo, np, percentile_color, plt, radar_labels, roster):
                 The fix follows directly from the diagnosis.
 
                 The dominant alternative in baseball analytics is the
-                **percentile bar strip**, popularised by Baseball Savant. Each
+                **percentile bar strip**, popularised by [Baseball Savant](https://baseballsavant.mlb.com/savant-player/aaron-judge-592450). Each
                 metric gets a horizontal bar on a diverging colour scale; the
                 metric is named on the left, the bar extends to the percentile
                 on the right. The same player and the same eight metrics:
@@ -790,8 +782,7 @@ def _savant_strip(by_id, mo, np, percentile_color, plt, radar_labels, roster):
 @app.cell(hide_code=True)
 def _three_tests_on_bars(mo):
     mo.md(r"""
-    Run the radar's pathologies back through the bar strip and watch
-    them fizzle: Permuting rows changes nothing. Each row's encoding
+    Let's run the radar's pathologies back through this bar strip: Permuting rows changes nothing. Each row's encoding
     is `(label, length)` and the perceived magnitude is independent of
     what sits above or below it. There is no polygon and therefore no
     area term that depends on adjacency. The encoding is linear: a 90th-
@@ -804,7 +795,7 @@ def _three_tests_on_bars(mo):
     The bar strip isn't fancy. That's the feature. Its 2D space means
     something specific: one axis is metric identity, the other is
     percentile. The reader cannot be visually misled by design
-    choices the designer didn't mean to make.
+    choices the analyst didn't mean to make.
     """)
     return
 
@@ -815,22 +806,18 @@ def _survey_prose(mo):
     The same logic explains why the *other* visualisations that succeed
     in cross-sport analytics also pass the structural tests.
 
-    - **Dean Oliver's Four Factors** (basketball) collapse ~15 box-score
-      stats into four roughly orthogonal dimensions — shooting,
-      turnovers, rebounding, free throws — displayed as four bars per
-      team. Four honest dimensions beat fifteen correlated spokes. Same
-      invariance as the Savant strip.
-    - **Kirk Goldsberry's shot charts** (basketball) — the 2D space *is*
+    - **[Kirk Goldsberry's shot charts](https://fivethirtyeight.com/features/how-mapping-shots-in-the-nba-changed-it-forever/)** (basketball) — the 2D space *is*
       the court. Coordinates on the chart are coordinates on the floor;
       reordering doesn't apply, adjacency is physical, and area encodes
       shot density by choice rather than as a side effect of closing a
       polygon.
-    - **Pass sonars and xT heatmaps** (football) — direction and
+    - **[Pass sonars](https://www.americansocceranalysis.com/home/2025/9/14/a-guide-to-the-asa-vizhub) and [xT heatmaps](https://karun.in/blog/expected-threat.html)** (football) — direction and
       distance are literal. Bin sizes are the designer's call, but the
       reader reads them as the physical quantities they represent.
-    - **FBref scouting reports** (football) — tables of percentiles with
-      a diverging colour background, grouped by category. Unglamorous,
-      but reorder-, adjacency-, and encoding-invariant, with no artifacts.
+    - **[HockeyViz shot maps](https://hockeyviz.com/howto/shotMap)** (hockey) — the rink coordinates are the chart's 2D space; red and blue
+      cells encode whether a team is generating shots above or below
+      the league average from each location. Same invariance as
+      Goldsberry's charts.
 
     The principle falls out of the table: **if you use a 2D space, the
     axes must mean something real.** Field coordinates work.
@@ -1239,7 +1226,159 @@ def _panel_a_messi(by_id, mo, render_panel_a_inline, roster, season_label):
 
 
 @app.cell(hide_code=True)
-def _panel_b_header(group_order, groups, metric_label_map, mo):
+def _panel_b_header(mo):
+    mo.md(r"""
+    ### Panel B — grouped percentile ridges
+
+    Panel B replaces the polygon with a row for each metric, grouped
+    into a set of empirically derived dimensions. The grey shape is the peer
+    distribution, which provides context for the focal player's value shown by the colored dot. Groups
+    are labelled and each group's mean percentile sits on the right of
+    the header.
+
+    The five groups aren't an editorial choice, but rather the
+    output of an *anchored* Bayesian confirmatory factor analysis. Each
+    factor has one **anchor** metric; I made subjective choices here, but they should be relatively uncontroversial:
+
+        - xG → finishing
+        - progressive passes → creation
+        - progressive carries → progression
+        - pass pct → possession
+        - tackles won → defending
+
+    The anchor's loading on its own factor is pinned near 1
+    by a tight `LogNormal` prior and structural zeros on the
+    other four columns. The remaining eighteen metrics get free
+    standard normal loadings on every factor, allowing the data to determine where
+    each ends up. Factors are orthogonal (an LKJ correlation prior
+    produced multimodal posteriors in earlier runs), per-metric residual
+    standard deviations are `HalfNormal(1)`, and latent factor scores
+    are marginalized out:
+
+    ```python
+    import numpy as np
+    import pymc as pm
+    import pytensor.tensor as pt
+
+    ANCHORS = {
+        "finishing":   "xg",
+        "creation":    "progressive passes",
+        "progression": "progressive carries",
+        "possession":  "pass pct",
+        "defending":   "tackles won",
+    }
+
+    with pm.Model(coords={"metric": metric_names,
+                          "factor": factor_names,
+                          "nonanchor_metric": nonanchor_metric_names}):
+        # Anchor diagonal: tight prior keeps each anchor's loading near 1.
+        anchor_diag = pm.LogNormal("anchor_diag", mu=0.0, sigma=0.15,
+                                   dims="factor")
+
+        # Every (non-anchor metric, factor) loading is free under N(0, 1).
+        nonanchor = pm.Normal("nonanchor_loadings", 0.0, 1.0,
+                              dims=("nonanchor_metric", "factor"))
+
+        # Assemble Λ (23 x 5): anchor rows have one positive entry plus
+        # structural zeros; non-anchor rows take their values from
+        # `nonanchor`.
+        L = pt.zeros((p, k))
+        L = pt.set_subtensor(L[nonanchor_idx, :], nonanchor)
+        L = pt.set_subtensor(L[anchor_idx, np.arange(k)], anchor_diag)
+        Lambda = pm.Deterministic("Lambda", L, dims=("metric", "factor"))
+
+        # Per-metric residual standard deviation.
+        Psi = pm.HalfNormal("Psi", sigma=1.0, dims="metric")
+
+        Sigma = pt.dot(Lambda, Lambda.T) + pt.diag(Psi**2)
+        pm.MvNormal("y", mu=pt.zeros(p), cov=Sigma, observed=X)
+    ```
+
+    This ran in less than a minute on my Framework laptop. We can then visualize the posterior-mean loadings:
+    """)
+    return
+
+
+@app.cell
+def _factor_loadings_fig(factor_loadings, mo, np, plt):
+    """Posterior-mean factor loadings heatmap. Black borders mark the five anchors."""
+
+    fl_metrics = factor_loadings["metrics"]
+    fl_factors = factor_loadings["factors"]
+    fl_matrix = np.asarray(factor_loadings["loadings"], dtype=float)
+    fl_anchors = factor_loadings["anchors"]
+
+    fig_fl, ax_fl = plt.subplots(figsize=(5.4, 7.2), dpi=120, facecolor="white")
+    fl_im = ax_fl.imshow(
+        fl_matrix, cmap="RdBu_r", vmin=-1.0, vmax=1.0, aspect="auto"
+    )
+
+    for fl_i in range(fl_matrix.shape[0]):
+        for fl_j in range(fl_matrix.shape[1]):
+            fl_v = fl_matrix[fl_i, fl_j]
+            fl_text = "—" if abs(fl_v) < 0.005 else f"{fl_v:.2f}"
+            fl_color = "white" if abs(fl_v) > 0.55 else "#1E1E1E"
+            ax_fl.text(
+                fl_j,
+                fl_i,
+                fl_text,
+                ha="center",
+                va="center",
+                fontsize=7,
+                color=fl_color,
+            )
+
+    ax_fl.set_xticks(range(len(fl_factors)))
+    ax_fl.set_xticklabels(
+        [fl_f.capitalize() for fl_f in fl_factors],
+        fontsize=9,
+        rotation=45,
+        ha="right",
+        rotation_mode="anchor",
+    )
+    ax_fl.set_yticks(range(len(fl_metrics)))
+    ax_fl.set_yticklabels(fl_metrics, fontsize=8)
+    ax_fl.tick_params(
+        axis="x", top=False, labeltop=False, bottom=True, labelbottom=True
+    )
+
+    for fl_factor, fl_anchor_metric in fl_anchors.items():
+        if fl_anchor_metric in fl_metrics and fl_factor in fl_factors:
+            fl_ai = fl_metrics.index(fl_anchor_metric)
+            fl_aj = fl_factors.index(fl_factor)
+            ax_fl.add_patch(
+                plt.Rectangle(
+                    (fl_aj - 0.5, fl_ai - 0.5),
+                    1,
+                    1,
+                    fill=False,
+                    edgecolor="#1E1E1E",
+                    linewidth=1.5,
+                )
+            )
+
+    ax_fl.set_title(
+        "Posterior-mean factor loadings\n(black borders mark anchors)",
+        fontsize=10,
+        pad=10,
+    )
+    fig_fl.colorbar(
+        fl_im,
+        ax=ax_fl,
+        fraction=0.046,
+        pad=0.04,
+        shrink=0.7,
+        label="Loading on factor",
+    )
+    fig_fl.tight_layout()
+    mo.as_html(fig_fl)
+    return
+
+
+@app.cell(hide_code=True)
+def _panel_b_groups(group_order, groups, metric_label_map, mo):
+    """Heatmap reading + factor groups list + intro to the Messi figure."""
+
     g_lines = []
     for g_name in group_order:
         if g_name not in groups:
@@ -1248,19 +1387,15 @@ def _panel_b_header(group_order, groups, metric_label_map, mo):
         g_lines.append(f"**{g_name.capitalize()}.** {', '.join(g_labels)}.")
     g_body = "\n\n".join(g_lines)
     md_parts = [
-        "### Panel B — grouped percentile ridges",
-        "Panel B replaces the polygon with a row for each metric, grouped "
-        "into empirically derived dimensions. The grey shape is the peer "
-        "distribution; the coloured dot is the focal player's value. Groups "
-        "are labelled and each group's mean percentile sits on the right of "
-        "the header.",
-        "The grouping itself is a first-line defence against the ordering "
-        "critique. Twenty-three per-90 metrics collapse into five dimensions "
-        "after a Bayesian confirmatory factor analysis on a league-season. "
-        "The dimensions aren't imposed so the "
-        "order within each group stops carrying interpretive load:",
+        "Most non-anchors have a clear primary factor: shots and goals "
+        "on finishing, *xA* and key passes on creation, dribbles on "
+        "progression, pressures on defending. A few are interesting: "
+        "*crosses* land in *progression* rather than *creation*, "
+        "*carries* split between *possession* and *creation*, and "
+        "*through balls* have weak loadings everywhere (too rare for "
+        "the model to pin down).",
         g_body,
-        "Here is Messi, 2015/16:",
+        "Here is Messi in the 2015/16 season:",
     ]
     mo.md("\n\n".join(md_parts))
     return
@@ -1310,13 +1445,7 @@ def _picker_prose(mo):
     mo.md(r"""
     ### Try it
 
-    Pick any player from the dropdown. The two panels re-render on
-    selection. Default filter is 900+ minutes played — the outfield
-    regulars. Comparisons that are awkward on a radar tend to be
-    where the card lands hardest: a centre-back against a forward, a
-    deep-lying playmaker against a goal-poacher, or two players at
-    similar fpV/90 whose composites come from very different
-    decompositions.
+    Pick any player from the dropdown. The population here is La Liga outfield players with 900+ minutes played during the 2015/16 season.
     """)
     return
 
@@ -1377,43 +1506,35 @@ def _picker_panel_b(
 @app.cell(hide_code=True)
 def _coda(mo):
     mo.md(r"""
-    The radar's appeal was always that it looked like it answered the
-    scout's question "what kind of player is this?"\" at a glance.
-    The card answers it for real. A reader can sweep down the rows,
+    With this, a reader can sweep down the rows,
     see where the dot sits in each peer density, and walk away with a
     profile rather than a silhouette. The shape they remember is the
-    shape of the player's skills against his peers, not an artifact of
-    which axis the designer chose to put next to which.
+    shape of the player's skills against his peers, not a spurious artifact.
 
     There is a quieter benefit, too. The radar is a chart that has to
     be *learned*: you have to know which spoke is which, that the area
     is meaningless, that the closure is decorative, that adjacency is
-    an arbitrary choice the designer made. The people who read radars
+    an arbitrary choice the analyst made. The people who read radars
     fluently are the ones who have spent years staring at them and
-    have internalised which distortions to ignore. For everyone else,
-    including newcomers to football analytics, analysts coming over from
-    baseball or basketball, decision-makers without a viz background,
-    the radar is a barrier dressed up as a summary. The card uses
-    primitives a reader already trusts: a position on a number line, a
+    have internalised patterns to watch out for. For everyone else,
+    specifically newcomers to football analytics,
+    the radar is a barrier. The card uses
+    primitives a reader can process: a position on a number line, a
     dot inside a distribution, a coloured bar that adds up to a total.
-    Nothing about reading it requires prior immersion in the genre.
+    Nothing about reading it requires prior immersion.
 
-    None of this means the card is the only answer. It is just
-    my take, assembled from ideas other people landed on first.
-    Baseball Savant's percentile strip taught me that a row of dots
-    against peer ranges is enough; Dean Oliver's Four Factors taught
-    me that aggressive dimension reduction beats spoke-counting; the
-    StatsBomb radars themselves taught me, by counter-example, exactly
-    which structural choices to avoid. Someone else, faced with the
-    same critique, would build something different, such as small multiples
+    None of this means the card is the only (or the best) answer. It is just
+    my take, assembled from ideas other people landed on first. Someone else, faced with the
+    same critique, might build something different, such as small multiples
     of shot maps, slope graphs of season-over-season change, a
     text-first dossier with sparklines, a bump chart of league rank.
-    The point of this post is the diagnosis, not the prescription. If
-    you take away nothing else, take away that the radar fails on
-    perceptual fundamentals, and that anything you replace it with
-    should respect those fundamentals, whatever shape it ends up
-    taking.
+    The point of all this is the diagnosis, not the prescription.
     """)
+    return
+
+
+@app.cell
+def _():
     return
 
 
